@@ -154,6 +154,8 @@ const COLLECTION_LABELS = {
   'loewe/bucket': {ar: 'باكيت', en: 'Bucket', arFrom: 'Bucket'},
   'loewe/bunny': {ar: 'باني', en: 'Bunny', arFrom: 'Bunny'},
   'loewe/slit': {ar: 'سليت', en: 'Slit', arFrom: 'Slit'},
+  'loewe/halo': {ar: 'هالو', en: 'Halo', arFrom: 'Halo'},
+  'bottega-veneta/women-s-chain-knot': {ar: 'تشين نوت', en: 'Chain Knot', arFrom: "Women's CHAIN KNOT", enFrom: "Women's CHAIN KNOT"},
 };
 
 /** Replace slug placeholders and explicitly reviewed untranslated Arabic values. */
