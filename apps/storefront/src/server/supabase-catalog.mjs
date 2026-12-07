@@ -83,12 +83,12 @@ const COLLECTION_LABELS = {
   'audemars-piguet/royal-oak': {ar: 'رويال أوك', en: 'Royal Oak', arFrom: 'Royal Oak'},
   'audemars-piguet/royal-oak-offshore': {ar: 'رويال أوك أوفشور', en: 'Royal Oak Offshore', arFrom: 'Royal Oak Offshore'},
   'audemars-piguet/remaster': {ar: 'ريماستر', en: 'Remaster', arFrom: 'Remaster'},
-  'jaeger-lecoultre/rendez-vous-classic': {ar: 'رانديفو كلاسيك', en: 'Rendez-Vous Classic'},
+  'jaeger-lecoultre/rendez-vous-classic': {ar: 'رانديفو كلاسيك', en: 'Rendez-Vous Classic', arFrom: 'Rendez-Vous Classic'},
   'jaeger-lecoultre/rendez-vous-jewellery': {ar: 'رانديفو للمجوهرات', en: 'Rendez-Vous Jewellery'},
-  'jaeger-lecoultre/rendez-vous-dazzling': {ar: 'رانديفو دازلِنغ', en: 'Rendez-Vous Dazzling'},
-  'jaeger-lecoultre/reverso-classic': {ar: 'ريفيرسو كلاسيك', en: 'Reverso Classic'},
+  'jaeger-lecoultre/rendez-vous-dazzling': {ar: 'رانديفو دازلِنغ', en: 'Rendez-Vous Dazzling', arFrom: 'دازلينغ رانديفو'},
+  'jaeger-lecoultre/reverso-classic': {ar: 'ريفيرسو كلاسيك', en: 'Reverso Classic', arFrom: 'Reverso Classic'},
   'jaeger-lecoultre/reverso-one': {ar: 'ريفيرسو ون', en: 'Reverso One'},
-  'jaeger-lecoultre/reverso-tribute': {ar: 'ريفيرسو تريبيوت', en: 'Reverso Tribute'},
+  'jaeger-lecoultre/reverso-tribute': {ar: 'ريفيرسو تريبيوت', en: 'Reverso Tribute', arFrom: 'Reverso Tribute'},
   'jaeger-lecoultre/calibre-101-secrets': {ar: 'كاليبر 101 سيكريتس', en: 'Calibre 101 Secrets'},
   'loewe/puzzle': {ar: 'بازِل', en: 'Puzzle', arFrom: 'Puzzle'},
   'loewe/flamenco': {ar: 'فلامنكو', en: 'Flamenco', arFrom: 'Flamenco'},
@@ -169,8 +169,16 @@ function collectionDisplay(brand, row) {
   };
 }
 
-function collectionOption(brand, row) {
-  return {slug: row.collection_slug, name: collectionDisplay(brand, row)};
+function collectionOptions(brand, rows) {
+  // Distinct stored label pairs can collapse into the same visible option.
+  const options = new Map();
+  for (const row of rows) {
+    const slug = row.collection_slug;
+    const name = collectionDisplay(brand, row);
+    const key = JSON.stringify([slug, name.ar, name.en]);
+    options.set(key, {slug, name});
+  }
+  return [...options.values()];
 }
 
 export function normalizeSearch(s = '') {
@@ -522,7 +530,7 @@ export async function listCollections(config, brand, fetcher = fetch) {
   if (!response.ok) throw new Error(`Collections read failed (${response.status})`);
   const rows = await response.json();
   if (!Array.isArray(rows) || rows.some(r=>!slugPattern.test(r.collection_slug) || typeof r.collection_ar !== 'string' || typeof r.collection_en !== 'string')) throw new Error('Invalid collection response');
-  return rows.map(row => collectionOption(brand, row));
+  return collectionOptions(brand, rows);
 }
 
 export function listPublishedBrands(config,fetcher=fetch) {
@@ -578,5 +586,5 @@ async function brandPage(config, brand, query, fetcher, source) {
   const brands=publishedBrands(data.brands);
   const target=data.brand===null?undefined:publishedBrands([data.brand])[0];
   if(target&&target.slug!==brand)throw new Error('Invalid brand page identity');
-  return {result:{items,total:data.total,page:data.page,pageSize:data.pageSize,pages:data.pages,unit:source.unit},collections:data.collections.map(row => collectionOption(brand, row)),brands,brand:target};
+  return {result:{items,total:data.total,page:data.page,pageSize:data.pageSize,pages:data.pages,unit:source.unit},collections:collectionOptions(brand, data.collections),brands,brand:target};
 }
