@@ -90,7 +90,7 @@ const COLLECTION_LABELS = {
   'jaeger-lecoultre/reverso-one': {ar: 'ريفيرسو ون', en: 'Reverso One'},
   'jaeger-lecoultre/reverso-tribute': {ar: 'ريفيرسو تريبيوت', en: 'Reverso Tribute'},
   'jaeger-lecoultre/calibre-101-secrets': {ar: 'كاليبر 101 سيكريتس', en: 'Calibre 101 Secrets'},
-  'loewe/puzzle': {ar: 'بَزل', en: 'Puzzle', arFrom: 'Puzzle'},
+  'loewe/puzzle': {ar: 'بازِل', en: 'Puzzle', arFrom: 'Puzzle'},
   'loewe/flamenco': {ar: 'فلامنكو', en: 'Flamenco', arFrom: 'Flamenco'},
   'loewe/amazona': {ar: 'أمازونا', en: 'Amazona', arFrom: 'Amazona'},
   'loewe/hammock': {ar: 'هاموك', en: 'Hammock', arFrom: 'Hammock'},
@@ -126,6 +126,34 @@ const COLLECTION_LABELS = {
   'prada/prada-cleo': {ar: 'برادا كليو', en: 'Prada Cleo', arFrom: 'Prada Cleo'},
   'prada/prada-panier': {ar: 'برادا بانييه', en: 'Prada Panier', arFrom: 'Prada Panier'},
   'bottega-veneta/maxi-intreccio-tote': {ar: 'ماكسي إنتريتشو توت', en: 'Maxi Intreccio Tote', arFrom: 'Maxi Intreccio Tote'},
+  'loewe/cala': {ar: 'كالا', en: 'Cala', arFrom: 'Cala'},
+  'loewe/loewe-font-tote': {ar: 'لويفي فونت', en: 'LOEWE Font Tote', arFrom: 'Loewe font tote', enFrom: 'Loewe font tote'},
+  'loewe/woven-basket': {ar: 'سلة منسوجة', en: 'Woven Basket', arFrom: 'Woven basket', enFrom: 'Woven basket'},
+  'loewe/bracelet-pouch': {ar: 'حقيبة سوار', en: 'Bracelet Pouch', arFrom: 'Bracelet pouch', enFrom: 'Bracelet pouch'},
+  'loewe/puzzle-fold': {ar: 'بازِل فولد', en: 'Puzzle Fold', arFrom: 'Puzzle fold', enFrom: 'Puzzle fold'},
+  'loewe/braid': {ar: 'برايد', en: 'Braid', arFrom: 'Braid'},
+  'loewe/drawstring-pouch': {ar: 'حقيبة صغيرة برباط', en: 'Drawstring Pouch', arFrom: 'Drawstring pouch', enFrom: 'Drawstring pouch'},
+  'loewe/anagram-pebble': {ar: 'أناغرام بيبل', en: 'Anagram Pebble', arFrom: 'Anagram pebble', enFrom: 'Anagram pebble'},
+  'loewe/essential': {ar: 'إسينشال', en: 'Essential', arFrom: 'Essential'},
+  'loewe/flex': {ar: 'فليكس', en: 'Flex', arFrom: 'Flex'},
+  'loewe/goya': {ar: 'غويا', en: 'Goya', arFrom: 'Goya'},
+  'loewe/bilbao': {ar: 'بلباو', en: 'Bilbao', arFrom: 'Bilbao'},
+  'loewe/convertible': {ar: 'قابلة للتحويل', en: 'Convertible', arFrom: 'Convertible'},
+  'loewe/box': {ar: 'بوكس', en: 'Box', arFrom: 'Box'},
+  'loewe/loewe-graphic': {ar: 'لويفي غرافيك', en: 'LOEWE Graphic', arFrom: 'Loewe graphic', enFrom: 'Loewe graphic'},
+  'loewe/loewe-patch': {ar: 'لويفي باتش', en: 'LOEWE Patch', arFrom: 'Loewe patch', enFrom: 'Loewe patch'},
+  'loewe/bolso-tent': {ar: 'بولسو تنت', en: 'Bolso Tent', arFrom: 'Bolso tent', enFrom: 'Bolso tent'},
+  'loewe/military': {ar: 'ميليتاري', en: 'Military', arFrom: 'Military'},
+  'loewe/animations': {ar: 'أنيميشنز', en: 'Animations', arFrom: 'Animations'},
+  'loewe/glim': {ar: 'غليم', en: 'Glim', arFrom: 'Glim'},
+  'loewe/bucket-flecos': {ar: 'باكيت بأهداب', en: 'Bucket Flecos', arFrom: 'Bucket flecos', enFrom: 'Bucket flecos'},
+  'loewe/swing': {ar: 'سوينغ', en: 'Swing', arFrom: 'Swing'},
+  'loewe/nest': {ar: 'نيست', en: 'Nest', arFrom: 'Nest'},
+  'loewe/madrid': {ar: 'مدريد', en: 'Madrid', arFrom: 'Madrid'},
+  'loewe/squeeze': {ar: 'سكويز', en: 'Squeeze', arFrom: 'Squeeze'},
+  'loewe/bucket': {ar: 'باكيت', en: 'Bucket', arFrom: 'Bucket'},
+  'loewe/bunny': {ar: 'باني', en: 'Bunny', arFrom: 'Bunny'},
+  'loewe/slit': {ar: 'سليت', en: 'Slit', arFrom: 'Slit'},
 };
 
 /** Replace slug placeholders and explicitly reviewed untranslated Arabic values. */
@@ -133,10 +161,11 @@ function collectionDisplay(brand, row) {
   const { collection_slug: slug, collection_ar: ar, collection_en: en } = row;
   const label = row.collection_kind === 'source_group' ? undefined : COLLECTION_LABELS[`${brand}/${slug}`];
   const spacedSlug = slug.replaceAll('-', ' ');
-  const isPlaceholder = value => value.trim() === slug || value.trim() === spacedSlug;
+  // One shared guard per locale: the lowercase slug, its spaced form, or that locale's exact reviewed fallback.
+  const matches = (value, from) => value.trim() === slug || value.trim() === spacedSlug || (from !== undefined && value.trim() === from);
   return {
-    ar: catalogText(label && (isPlaceholder(ar) || ar.trim() === label.arFrom) ? label.ar : ar),
-    en: catalogText(label && isPlaceholder(en) ? label.en : en),
+    ar: catalogText(label && matches(ar, label.arFrom) ? label.ar : ar),
+    en: catalogText(label && matches(en, label.enFrom) ? label.en : en),
   };
 }
 
