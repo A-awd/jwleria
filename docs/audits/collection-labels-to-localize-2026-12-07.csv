@@ -1,0 +1,166 @@
+brand,collection_slug,kind,cards,ar_current,en_current,fr_current,es_current,ar_not_arabic,en_raw_lower
+audemars-piguet,royal-oak,collection,16,Royal Oak,Royal Oak,Royal Oak,Royal Oak,true,false
+audemars-piguet,royal-oak-offshore,collection,9,Royal Oak Offshore,Royal Oak Offshore,Royal Oak Offshore,Royal Oak Offshore,true,false
+audemars-piguet,remaster,collection,1,Remaster,Remaster,Remaster,Remaster,true,false
+bottega-veneta,maxi-intreccio-tote,collection,7,Maxi Intreccio Tote,Maxi Intreccio Tote,Cabas Maxi Intreccio,Tote Maxi Intreccio,true,false
+bottega-veneta,women-s-chain-knot,collection,1,Women's CHAIN KNOT,Women's CHAIN KNOT,CHAIN KNOT pour femme,CHAIN KNOT para mujer,true,false
+cartier,panthere-de-cartier,collection,68,panthere de cartier,panthere de cartier,Panthère de Cartier,Panthère de Cartier,true,true
+cartier,tank,collection,61,tank,tank,Tank,Tank,true,true
+cartier,santos-de-cartier,collection,56,santos de cartier,santos de cartier,Santos de Cartier,Santos de Cartier,true,true
+cartier,love,collection,52,love,love,LOVE,LOVE,true,true
+cartier,panthere-jewellery-watches,collection,33,panthere jewellery watches,panthere jewellery watches,Montres joaillières Panthère,Relojes joya Panthère,true,true
+cartier,ballon-de-cartier,collection,18,ballon de cartier,ballon de cartier,Ballon de Cartier,Ballon de Cartier,true,true
+cartier,baignoire,collection,18,baignoire,baignoire,Baignoire,Baignoire,true,true
+cartier,juste-un-clou,collection,17,juste un clou,juste un clou,Juste un Clou,Juste un Clou,true,true
+cartier,clash-de-cartier,collection,16,clash de cartier,clash de cartier,Clash de Cartier,Clash de Cartier,true,true
+cartier,indomptables-de-cartier,collection,9,indomptables de cartier,indomptables de cartier,Indomptables de Cartier,Indomptables de Cartier,true,true
+cartier,etincelle-de-cartier,collection,8,etincelle de cartier,etincelle de cartier,Étincelle de Cartier,Étincelle de Cartier,true,true
+cartier,trinity,collection,8,trinity,trinity,Trinity,Trinity,true,true
+cartier,roadster,collection,7,roadster,roadster,Roadster,Roadster,true,true
+cartier,essential-lines,collection,7,essential lines,essential lines,Lignes Essentielles,Líneas Esenciales,true,true
+cartier,cartier-d-amour,collection,6,cartier d amour,cartier d amour,Cartier d'Amour,Cartier d'Amour,true,true
+cartier,tortue,collection,5,tortue,tortue,Tortue,Tortue,true,true
+cartier,agrafe,collection,4,agrafe,agrafe,Agrafe,Agrafe,true,true
+cartier,ecrou-de-cartier,collection,4,ecrou de cartier,ecrou de cartier,Écrou de Cartier,Écrou de Cartier,true,true
+cartier,chains,collection,4,chains,chains,Chaînes,Cadenas,true,true
+cartier,maillon-panthere,collection,4,maillon panthere,maillon panthere,Maillon Panthère,Maillon Panthère,true,true
+cartier,reflection-de-cartier,collection,3,reflection de cartier,reflection de cartier,Reflection de Cartier,Reflection de Cartier,true,true
+cartier,ronde-and-rotonde-de-cartier,collection,2,ronde and rotonde de cartier,ronde and rotonde de cartier,Ronde et Rotonde de Cartier,Ronde y Rotonde de Cartier,true,true
+cartier,grain-de-cafe,collection,2,grain de cafe,grain de cafe,Grain de Café,Grain de Café,true,true
+cartier,symbols,collection,2,symbols,symbols,Symboles,Símbolos,true,true
+cartier,coussin-de-cartier,collection,1,coussin de cartier,coussin de cartier,Coussin de Cartier,Coussin de Cartier,true,true
+cartier,crash,collection,1,crash,crash,Crash,Crash,true,true
+cartier,myst-de-cartier,collection,1,myst de cartier,myst de cartier,Myst de Cartier,Myst de Cartier,true,true
+cartier,naissance-collection,collection,1,naissance collection,naissance collection,Collection Naissance,Colección Naissance,true,true
+iwc-schaffhausen,portofino,collection,1,portofino,portofino,Portofino,Portofino,true,true
+iwc-schaffhausen,aquatimer,collection,1,aquatimer,aquatimer,Aquatimer,Aquatimer,true,true
+iwc-schaffhausen,portugieser,collection,1,portugieser,portugieser,Portugieser,Portugieser,true,true
+jaeger-lecoultre,rendez-vous-classic,collection,10,رانديفو كلاسيك,rendez vous classic,Rendez-Vous Classic,Rendez-Vous Classic,false,true
+jaeger-lecoultre,reverso-classic,collection,8,ريفيرسو كلاسيك,reverso classic,Reverso Classic,Reverso Classic,false,true
+jaeger-lecoultre,reverso-one,collection,8,ريفيرسو ون,reverso one,Reverso One,Reverso One,false,true
+jaeger-lecoultre,rendez-vous-jewellery,collection,6,رانديفو للمجوهرات,rendez vous jewellery,Rendez-Vous Joaillerie,Rendez-Vous Joyería,false,true
+jaeger-lecoultre,reverso-tribute,collection,5,ريفيرسو تريبيوت,reverso tribute,Reverso Tribute,Reverso Tribute,false,true
+jaeger-lecoultre,rendez-vous-dazzling,collection,3,رانديفو دازلِنغ,rendez vous dazzling,Rendez-Vous Dazzling,Rendez-Vous Dazzling,false,true
+jaeger-lecoultre,calibre-101-secrets,collection,1,كاليبر 101 سيكريتس,calibre 101 secrets,Calibre 101 Secrets,Calibre 101 Secrets,false,true
+loewe,puzzle,collection,61,Puzzle,Puzzle,Puzzle,Puzzle,true,false
+loewe,flamenco,collection,39,Flamenco,Flamenco,Flamenco,Flamenco,true,false
+loewe,amazona,collection,25,Amazona,Amazona,Amazona,Amazona,true,false
+loewe,hammock,collection,11,Hammock,Hammock,Hamac,Hamaca,true,false
+loewe,anagram-pebble,collection,10,Anagram pebble,Anagram pebble,Anagram galet,Anagram guijarro,true,false
+loewe,bucket,collection,10,Bucket,Bucket,Seau,Bucket,true,false
+loewe,loewe-font-tote,collection,10,Loewe font tote,Loewe font tote,Tote Loewe font,Tote Loewe font,true,false
+loewe,cala,collection,7,Cala,Cala,Cala,Cala,true,false
+loewe,essential,collection,6,Essential,Essential,Essential,Essential,true,false
+loewe,puzzle-fold,collection,5,Puzzle fold,Puzzle fold,Puzzle Fold,Puzzle Fold,true,false
+loewe,flex,collection,5,Flex,Flex,Flex,Flex,true,false
+loewe,animations,collection,4,Animations,Animations,Animations,Animaciones,true,false
+loewe,others,source-group,3,Others,Others,Autres,Otros,true,false
+loewe,woven-basket,collection,3,Woven basket,Woven basket,Panier tressé,Cesta tejida,true,false
+loewe,loewe-graphic,collection,3,Loewe graphic,Loewe graphic,Graphique Loewe,Gráfico Loewe,true,false
+loewe,loewe-patch,collection,3,Loewe patch,Loewe patch,Écusson Loewe,Parche Loewe,true,false
+loewe,bunny,collection,3,Bunny,Bunny,Bunny,Bunny,true,false
+loewe,swing,collection,3,Swing,Swing,Swing,Swing,true,false
+loewe,baskets,source-group,2,Baskets,Baskets,Paniers,Cestas,true,false
+loewe,bilbao,collection,2,Bilbao,Bilbao,Bilbao,Bilbao,true,false
+loewe,bolso-tent,collection,2,Bolso tent,Bolso tent,Sac tent,Bolso tent,true,false
+loewe,nest,collection,2,Nest,Nest,Nid,Nido,true,false
+loewe,madrid,collection,2,Madrid,Madrid,Madrid,Madrid,true,false
+loewe,braid,collection,1,Braid,Braid,Tresse,Trenza,true,false
+loewe,goya,collection,1,Goya,Goya,Goya,Goya,true,false
+loewe,convertible,collection,1,Convertible,Convertible,Convertible,Convertible,true,false
+loewe,box,collection,1,Box,Box,Boîte,Caja,true,false
+loewe,military,collection,1,Military,Military,Militaire,Militar,true,false
+loewe,glim,collection,1,Glim,Glim,Glim,Glim,true,false
+loewe,bucket-flecos,collection,1,Bucket flecos,Bucket flecos,Seau à franges,Bucket con flecos,true,false
+loewe,drawstring-pouch,collection,1,Drawstring pouch,Drawstring pouch,Pochette à cordon,Bolsa con cordón,true,false
+loewe,halo,collection,1,Halo,Halo,Halo,Halo,true,false
+loewe,squeeze,collection,1,Squeeze,Squeeze,Squeeze,Squeeze,true,false
+loewe,bracelet-pouch,collection,1,Bracelet pouch,Bracelet pouch,Pochette pour bracelet,Estuche para pulsera,true,false
+loewe,slit,collection,1,Slit,Slit,Fente,Abertura,true,false
+longchamp,le-foulonne,collection,27,Le Foulonné,Le Foulonné,Le Foulonné,Le Foulonné,true,false
+longchamp,epure,collection,17,Épure,Épure,Épure,Épure,true,false
+longchamp,boxford,collection,10,Boxford,Boxford,Boxford,Boxford,true,false
+longchamp,le-roseau,collection,9,Le Roseau,Le Roseau,Le Roseau,Le Roseau,true,false
+longchamp,le-pliage-xtra,collection,7,Le Pliage Xtra,Le Pliage Xtra,Le Pliage Xtra,Le Pliage Xtra,true,false
+longchamp,le-pliage-energy,collection,6,Le Pliage Energy,Le Pliage Energy,Le Pliage Energy,Le Pliage Energy,true,false
+longchamp,le-pliage-original,collection,5,Le Pliage Original,Le Pliage Original,Le Pliage Original,Le Pliage Original,true,false
+longchamp,le-pliage-collection,collection,5,Le Pliage Collection,Le Pliage Collection,Le Pliage Collection,Le Pliage Collection,true,false
+longchamp,daylong,collection,5,Daylong,Daylong,Daylong,Daylong,true,false
+longchamp,le-smart,collection,4,Le Smart,Le Smart,Le Smart,Le Smart,true,false
+longchamp,le-pliage-one,collection,3,Le Pliage One,Le Pliage One,Le Pliage One,Le Pliage One,true,false
+longchamp,complice,collection,3,Complice,Complice,Complice,Complice,true,false
+longchamp,la-voyageuse,collection,2,La Voyageuse,La Voyageuse,La Voyageuse,La Voyageuse,true,false
+longchamp,longchamp-3d,collection,2,Longchamp 3D,Longchamp 3D,Longchamp 3D,Longchamp 3D,true,false
+longchamp,longchamp-pocket,collection,1,Longchamp Pocket,Longchamp Pocket,Longchamp Pocket,Longchamp Pocket,true,false
+longchamp,cheval-longchamp,collection,1,Cheval Longchamp,Cheval Longchamp,Cheval Longchamp,Cheval Longchamp,true,false
+longchamp,cavalier,collection,1,Cavalier,Cavalier,Cavalier,Cavalier,true,false
+longchamp,la-baroudeuse,collection,1,La Baroudeuse,La Baroudeuse,La Baroudeuse,La Baroudeuse,true,false
+longchamp,candice,collection,1,Candice,Candice,Candice,Candice,true,false
+longchamp,lgp-travel,collection,1,LGP Travel,LGP Travel,LGP Travel,LGP Travel,true,false
+longchamp,longchamp-sur-seine,collection,1,Longchamp sur Seine,Longchamp sur Seine,Longchamp sur Seine,Longchamp sur Seine,true,false
+longchamp,le-cadence,collection,1,Le Cadence,Le Cadence,Le Cadence,Le Cadence,true,false
+longchamp,re-play,collection,1,Re-Play,Re-Play,Re-Play,Re-Play,true,false
+longchamp,caroline-helain-x-longchamp,collection,1,Caroline Hélain x Longchamp,Caroline Hélain x Longchamp,Caroline Hélain x Longchamp,Caroline Hélain x Longchamp,true,false
+panerai,radiomir,collection,1,radiomir,radiomir,Radiomir,Radiomir,true,true
+panerai,luminor-due,collection,1,luminor due,luminor due,Luminor Due,Luminor Due,true,true
+panerai,luminor,collection,1,luminor,luminor,Luminor,Luminor,true,true
+piaget,limelight-gala,collection,1,limelight gala,limelight gala,Limelight Gala,Limelight Gala,true,true
+piaget,altiplano,collection,1,altiplano,altiplano,Altiplano,Altiplano,true,true
+piaget,piaget-polo,collection,1,piaget polo,piaget polo,Piaget Polo,Piaget Polo,true,true
+prada,prada-galleria,collection,102,Prada Galleria,Prada Galleria,Prada Galleria,Prada Galleria,true,false
+prada,small-wallets,source-group,90,Small wallets,Small wallets,Petits portefeuilles,Carteras pequeñas,true,false
+prada,card-holders,source-group,67,Card holders,Card holders,Porte-cartes,Tarjeteros,true,false
+prada,belts,source-group,49,Belts,Belts,Ceintures,Cinturones,true,false
+prada,shoulder-bags,source-group,42,Shoulder bags,Shoulder bags,Sacs portés épaule,Bolsos de hombro,true,false
+prada,messenger-bags,source-group,42,Messenger bags,Messenger bags,Sacoches,Bandoleras,true,false
+prada,prada-re-edition,collection,40,Prada Re-Edition,Prada Re-Edition,Prada Re-Edition,Prada Re-Edition,true,false
+prada,bag-charms-and-keychains,source-group,39,Bag charms and keychains,Bag charms and keychains,Bijoux de sac et porte-clés,Colgantes para bolso y llaveros,true,false
+prada,totes,source-group,34,Totes,Totes,Cabas,Bolsos tote,true,false
+prada,large-wallets,source-group,27,Large wallets,Large wallets,Grands portefeuilles,Carteras grandes,true,false
+prada,mini-bags,source-group,27,Mini bags,Mini bags,Sacs mini,Bolsos mini,true,false
+prada,top-handles,source-group,25,Top handles,Top handles,Poignées supérieures,Asas superiores,true,false
+prada,pouches,source-group,23,Pouches,Pouches,Pochettes,Neceseres,true,false
+prada,custom-belts,source-group,21,Custom belts,Custom belts,Ceintures personnalisées,Cinturones personalizados,true,false
+prada,prada-buckle,collection,20,Prada Buckle,Prada Buckle,Prada Buckle,Prada Buckle,true,false
+prada,prada-bonnie,collection,18,Prada Bonnie,Prada Bonnie,Prada Bonnie,Prada Bonnie,true,false
+prada,backpacks-and-belt-bags,source-group,17,Backpacks and belt bags,Backpacks and belt bags,Sacs à dos et sacs banane,Mochilas y riñoneras,true,false
+prada,travel-bags,source-group,14,Travel bags,Travel bags,Sacs de voyage,Bolsas de viaje,true,false
+prada,briefcases,source-group,9,Briefcases,Briefcases,Porte-documents,Maletines,true,false
+prada,clutches,source-group,8,Clutches,Clutches,Pochettes,Clutches,true,false
+prada,backpacks,source-group,8,Backpacks,Backpacks,Sacs à dos,Mochilas,true,false
+prada,prada-arque,collection,7,Prada Arqué,Prada Arqué,Prada Arqué,Prada Arqué,true,false
+prada,prada-cleo,collection,6,Prada Cleo,Prada Cleo,Prada Cleo,Prada Cleo,true,false
+prada,high-tech-accessories,source-group,5,High-tech accessories,High-tech accessories,Accessoires high-tech,Accesorios tecnológicos,true,false
+prada,prada-panier,collection,4,Prada Panier,Prada Panier,Prada Panier,Prada Panier,true,false
+prada,pet-accessories,source-group,3,Pet accessories,Pet accessories,Accessoires pour animaux,Accesorios para mascotas,true,false
+prada,accessories,source-group,2,Accessories,Accessories,Accessoires,Accesorios,true,false
+prada,ankle-boots-and-boots,source-group,2,Ankle boots and boots,Ankle boots and boots,Bottines et bottes,Botines y botas,true,false
+prada,boots,source-group,1,Boots,Boots,Bottes,Botas,true,false
+prada,gifts,source-group,1,Gifts,Gifts,Cadeaux,Regalos,true,false
+prada,games-and-home-accessories,source-group,1,Games and home accessories,Games and home accessories,Jeux et accessoires pour la maison,Juegos y accesorios para el hogar,true,false
+prada,sports-and-leisure,source-group,1,Sports and leisure,Sports and leisure,Sports et loisirs,Deporte y ocio,true,false
+prada,travel-accessories,source-group,1,Travel accessories,Travel accessories,Accessoires de voyage,Accesorios de viaje,true,false
+rolex,datejust,collection,20,datejust,datejust,Datejust,Datejust,true,true
+rolex,lady-datejust,collection,16,lady datejust,lady datejust,Lady-Datejust,Lady-Datejust,true,true
+rolex,cosmograph-daytona,collection,16,cosmograph daytona,cosmograph daytona,Cosmograph Daytona,Cosmograph Daytona,true,true
+rolex,day-date,collection,15,day date,day date,Day-Date,Day-Date,true,true
+rolex,gmt-master-ii,collection,8,gmt master ii,gmt master ii,GMT-Master II,GMT-Master II,true,true
+rolex,sky-dweller,collection,7,sky dweller,sky dweller,Sky-Dweller,Sky-Dweller,true,true
+rolex,oyster-perpetual,collection,7,oyster perpetual,oyster perpetual,Oyster Perpetual,Oyster Perpetual,true,true
+rolex,submariner,collection,7,submariner,submariner,Submariner,Submariner,true,true
+rolex,yacht-master,collection,6,yacht master,yacht master,Yacht-Master,Yacht-Master,true,true
+rolex,land-dweller,collection,5,land dweller,land dweller,Land-Dweller,Land-Dweller,true,true
+rolex,1908,collection,3,1908,1908,1908,1908,true,true
+rolex,deepsea,collection,3,deepsea,deepsea,Deepsea,Deepsea,true,true
+rolex,yacht-master-ii,collection,2,yacht master ii,yacht master ii,Yacht-Master II,Yacht-Master II,true,true
+rolex,explorer,collection,2,explorer,explorer,Explorer,Explorer,true,true
+rolex,sea-dweller,collection,2,sea dweller,sea dweller,Sea-Dweller,Sea-Dweller,true,true
+rolex,air-king,collection,1,air king,air king,Air-King,Air-King,true,true
+rolex,explorer-ii,collection,1,explorer ii,explorer ii,Explorer II,Explorer II,true,true
+van-cleef-and-arpels,alhambra,collection,177,alhambra,alhambra,Alhambra,Alhambra,true,true
+van-cleef-and-arpels,perlee,collection,101,perlee,perlee,Perlée,Perlée,true,true
+van-cleef-and-arpels,other-collections,collection,82,other collections,other collections,Autres collections,Otras colecciones,true,true
+van-cleef-and-arpels,poetic-complications,collection,19,poetic complications,poetic complications,Complications Poétiques,Complicaciones Poéticas,true,true
+van-cleef-and-arpels,cadenas,collection,8,cadenas,cadenas,Cadenas,Cadenas,true,true
+van-cleef-and-arpels,pierre-arpels,collection,5,pierre arpels,pierre arpels,Pierre Arpels,Pierre Arpels,true,true
+van-cleef-and-arpels,charms,collection,4,charms,charms,Charms,Charms,true,true
