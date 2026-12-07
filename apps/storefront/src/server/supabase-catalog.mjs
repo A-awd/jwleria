@@ -18,6 +18,31 @@ const present = value => typeof value === 'string' && value.trim().length > 0;
 const identifier = value => present(value) && !/[\u0000-\u001f\u007f]/.test(value);
 const integer = (n, fallback, max) => Number.isFinite(Number(n)) && Number(n) >= 1 ? Math.min(Math.floor(Number(n)), max) : fallback;
 
+// Reviewed display names for live collections whose database text is only the slug placeholder.
+const COLLECTION_LABELS = {
+  'cartier/tank': {ar: 'تانك', en: 'Tank'},
+  'cartier/ballon-de-cartier': {ar: 'بالون دو كارتييه', en: 'Ballon de Cartier'},
+  'rolex/datejust': {ar: 'ديت جست', en: 'Datejust'},
+  'van-cleef-and-arpels/alhambra': {ar: 'ألامبرا', en: 'Alhambra'},
+  'van-cleef-and-arpels/perlee': {ar: 'بيرليه', en: 'Perlée'},
+};
+
+/** Apply reviewed labels only to the recognized slug placeholders. */
+function collectionDisplay(brand, row) {
+  const { collection_slug: slug, collection_ar: ar, collection_en: en } = row;
+  const label = row.collection_kind === 'source_group' ? undefined : COLLECTION_LABELS[`${brand}/${slug}`];
+  const spacedSlug = slug.replaceAll('-', ' ');
+  const isPlaceholder = value => value.trim() === slug || value.trim() === spacedSlug;
+  return {
+    ar: catalogText(label && isPlaceholder(ar) ? label.ar : ar),
+    en: catalogText(label && isPlaceholder(en) ? label.en : en),
+  };
+}
+
+function collectionOption(brand, row) {
+  return {slug: row.collection_slug, name: collectionDisplay(brand, row)};
+}
+
 export function normalizeSearch(s = '') {
   return westernNumbers(String(s).normalize('NFKC'))
     // The catalog search index uses decimal points, including for Code 11.59.
@@ -54,6 +79,7 @@ export function publicProduct(row) {
   }
   const officialUrl = officialPage(row.official_url, row.reference);
   const jwleriaCode = row.jwleria_code;
+  const collectionName = collectionDisplay(row.brand_slug, row);
   return {
     ...(officialUrl ? { officialUrl } : {}),
     ...(Number.isInteger(jwleriaCode) && jwleriaCode >= 10000 && jwleriaCode <= 99999 ? { jwleriaCode } : {}),
@@ -62,11 +88,11 @@ export function publicProduct(row) {
     brandSlug: row.brand_slug, categorySlug: row.category_slug,
     collectionSlug: row.collection_slug,
     collectionKind: collectionKind === 'source_group' ? 'source-group' : 'collection',
-    collection: { ar: catalogText(row.collection_ar), en: catalogText(row.collection_en), ...(present(row.collection_fr) ? {fr: catalogText(row.collection_fr)} : {}), ...(present(row.collection_es) ? {es: catalogText(row.collection_es)} : {}) },
+    collection: { ...collectionName, ...(present(row.collection_fr) ? {fr: catalogText(row.collection_fr)} : {}), ...(present(row.collection_es) ? {es: catalogText(row.collection_es)} : {}) },
     name: { ar: catalogText(row.name_ar), en: catalogText(row.name_en), ...(present(row.name_fr) ? {fr: catalogText(row.name_fr)} : {}), ...(present(row.name_es) ? {es: catalogText(row.name_es)} : {}) },
     summary: {
-      ar: catalogText(row.description_ar || `${row.name_ar} — ${row.collection_ar}`),
-      en: catalogText(row.description_en || `${row.name_en} — ${row.collection_en}`),
+      ar: catalogText(row.description_ar || `${row.name_ar} — ${collectionName.ar}`),
+      en: catalogText(row.description_en || `${row.name_en} — ${collectionName.en}`),
       ...(present(row.description_fr) ? {fr: catalogText(row.description_fr)} : {}),
       ...(present(row.description_es) ? {es: catalogText(row.description_es)} : {}),
     },
@@ -366,7 +392,7 @@ export async function listCollections(config, brand, fetcher = fetch) {
   if (!response.ok) throw new Error(`Collections read failed (${response.status})`);
   const rows = await response.json();
   if (!Array.isArray(rows) || rows.some(r=>!slugPattern.test(r.collection_slug) || typeof r.collection_ar !== 'string' || typeof r.collection_en !== 'string')) throw new Error('Invalid collection response');
-  return rows.map(r=>({slug:r.collection_slug,name:{ar:catalogText(r.collection_ar),en:catalogText(r.collection_en)}}));
+  return rows.map(row => collectionOption(brand, row));
 }
 
 export function listPublishedBrands(config,fetcher=fetch) {
@@ -422,5 +448,5 @@ async function brandPage(config, brand, query, fetcher, source) {
   const brands=publishedBrands(data.brands);
   const target=data.brand===null?undefined:publishedBrands([data.brand])[0];
   if(target&&target.slug!==brand)throw new Error('Invalid brand page identity');
-  return {result:{items,total:data.total,page:data.page,pageSize:data.pageSize,pages:data.pages,unit:source.unit},collections:data.collections.map(r=>({slug:r.collection_slug,name:{ar:catalogText(r.collection_ar),en:catalogText(r.collection_en)}})),brands,brand:target};
+  return {result:{items,total:data.total,page:data.page,pageSize:data.pageSize,pages:data.pages,unit:source.unit},collections:data.collections.map(row => collectionOption(brand, row)),brands,brand:target};
 }

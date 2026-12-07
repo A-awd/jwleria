@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {queryCatalog,publicProduct,readProduct} from '../src/server/supabase-catalog.mjs';
+import {queryCatalog,publicProduct,readProduct,listCollections,readBrandPage} from '../src/server/supabase-catalog.mjs';
 import {extractProducts} from '../../../scripts/catalog-intake/extract.mjs';
 const row={id:'id-1',slug:'test-piece',reference:'REF-1',brand_slug:'test-brand',category_slug:'watches',collection_slug:'test-collection',collection_ar:'اختبار',collection_en:'Test',name_ar:'قطعة',name_en:'Piece',images:['https://example.com/image.webp'],published_at:'2026-10-04T00:00:00Z',price:900,secret:'private'};
 const config={url:'https://test.supabase.co',key:'sb_publishable_TEST'};
 test('Server query is bounded and filtered without requesting private fields',async()=>{
   let requested;
-  const result=await queryCatalog(config,{brand:'test-brand',collection:'test-collection',search:'سَاعة',page:2,pageSize:100},async(url,opts)=>{
+  const result=await queryCatalog(config,{brand:'test-brand',collection:'test-collection',search:'سَاعة',page:2,pageSize:120},async(url,opts)=>{
     requested=url;assert.equal(opts.headers.apikey,config.key);assert.equal(opts.headers.Authorization,undefined);
-    return new Response(JSON.stringify([row]),{status:200,headers:{'Content-Range':'48-48/80'}});
+    return new Response(JSON.stringify([row]),{status:200,headers:{'Content-Range':'100-100/101'}});
   });
-  assert.equal(requested.searchParams.get('limit'),'48');assert.equal(requested.searchParams.get('offset'),'48');
+  assert.equal(requested.searchParams.get('limit'),'100');assert.equal(requested.searchParams.get('offset'),'100');
   assert.equal(requested.searchParams.get('brand_slug'),'eq.test-brand');assert.equal(requested.searchParams.get('collection_slug'),'eq.test-collection');
   assert.equal(requested.searchParams.get('collection_kind'),'eq.collection');
   assert.ok(!requested.searchParams.get('select').includes('price'));
@@ -44,4 +44,23 @@ test('Source extraction requires variant identity and collection; offers never e
   const result=extractProducts(html,source);assert.equal(result.length,1);assert.equal(result[0].external_id,'variant-1');assert.ok(!('offers' in result[0])&&!('price' in result[0]));
   assert.equal(result[0].source_description,'Source advertising text');assert.match(result[0].description_en,/Material: stainless steel/);assert.doesNotMatch(result[0].description_en,/advertising/);
   assert.throws(()=>extractProducts(html,{...source,collections:{}}),/mapping/);
+});
+test('Reviewed live collection names are consistent across products and filters',async()=>{
+  const tankRow={...row,brand_slug:'cartier',collection_slug:'tank',collection_ar:'tank',collection_en:'tank'};
+  const tank=publicProduct({...tankRow,collection_fr:'Tank FR',collection_es:'Tank ES',jwleria_code:12345});
+  assert.deepEqual(tank.collection,{ar:'تانك',en:'Tank',fr:'Tank FR',es:'Tank ES'});
+  assert.equal(tank.jwleriaCode,12345);
+  assert.equal(publicProduct({...tankRow,collection_kind:'source_group'}).collection.en,'tank');
+  assert.equal(publicProduct({...row,brand_slug:'cartier',collection_slug:'ballon-de-cartier',collection_ar:'ballon de cartier',collection_en:' ballon de cartier '}).collection.en,'Ballon de Cartier');
+  assert.equal(publicProduct({...row,brand_slug:'van-cleef-and-arpels',collection_slug:'perlee',collection_ar:'بيرليه',collection_en:'Perlée'}).collection.en,'Perlée');
+  assert.equal(publicProduct({...row,brand_slug:'other',collection_slug:'tank',collection_ar:'tank',collection_en:'tank'}).collection.en,'tank');
+  assert.equal(publicProduct({...row,brand_slug:'rolex',collection_slug:'datejust',collection_ar:'datejust',collection_en:'datejust',description_ar:undefined,description_en:undefined}).summary.en,'Piece — Datejust');
+  const collections=[{collection_slug:'tank',collection_ar:'tank',collection_en:'tank'}];
+  const expected=[{slug:'tank',name:{ar:'تانك',en:'Tank'}}];
+  const listed=await listCollections(config,'cartier',async()=>Response.json(collections));
+  assert.deepEqual(listed,expected);
+  const brandPage=await readBrandPage(config,'cartier',{},async()=>Response.json({
+    items:[tankRow], collections, brands:[], brand:null, total:1, page:1, pageSize:12, pages:1,
+  }));
+  assert.deepEqual(brandPage.collections,expected);
 });
