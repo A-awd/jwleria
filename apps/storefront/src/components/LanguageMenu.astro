@@ -1,0 +1,75 @@
+---
+import type { Locale } from '../contracts/catalog';
+import { dirOf, href, locales, t } from '../i18n/ui';
+
+interface Props { locale: Locale; path: string; placement?: 'header' | 'footer' }
+const { locale, path, placement = 'header' } = Astro.props;
+const label = t(locale).changeLanguage;
+---
+<details class:list={['languages', { 'languages--footer': placement === 'footer' }]} data-language-menu name="site-languages">
+  <summary class="languages__toggle" aria-label={`${label} — ${t(locale).langName}`}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" />
+    </svg>
+    {placement === 'footer' ? label : locale.toUpperCase()}
+  </summary>
+  <ul class="languages__list" aria-label={label}>
+    {locales.map((language) => (
+      <li><a href={href(language, path + Astro.url.search)} hreflang={language} lang={language} dir={dirOf(language)} aria-current={language === locale ? 'page' : undefined}>
+        {t(language).langName}
+      </a></li>
+    ))}
+  </ul>
+</details>
+
+<script>
+  const openMenus = () => document.querySelectorAll<HTMLDetailsElement>('[data-language-menu][open]');
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Node)) return;
+    const target = event.target;
+    openMenus().forEach(menu => { if (!menu.contains(target)) menu.open = false; });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    openMenus().forEach(menu => {
+      menu.open = false;
+      if (menu.contains(document.activeElement)) menu.querySelector('summary')?.focus();
+    });
+  });
+</script>
+
+<style>
+  .languages { position: relative; }
+  .languages__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .25rem;
+    min-block-size: 2.75rem;
+    padding-inline: .2rem;
+    font-size: var(--s-1);
+    line-height: 1.2;
+    list-style: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .languages:not(.languages--footer) .languages__toggle { min-inline-size: 2.75rem; }
+  .languages__toggle::-webkit-details-marker { display: none; }
+  .languages__toggle svg { inline-size: 1rem; block-size: 1rem; flex: none; }
+  .languages__list {
+    position: absolute;
+    z-index: 1;
+    inset-inline-end: 0;
+    inset-block-start: 100%;
+    min-inline-size: 9.5rem;
+    margin: 0;
+    padding: .25rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    box-shadow: 0 8px 20px rgb(23 19 14 / .12);
+    list-style: none;
+  }
+  .languages__list a { display: block; padding: .55rem .75rem; min-block-size: 2.75rem; text-decoration: none; }
+  .languages__list a:is(:hover, [aria-current]) { background: var(--sand); }
+  .languages--footer .languages__list { inset-inline: 0 auto; inset-block: auto 100%; }
+</style>

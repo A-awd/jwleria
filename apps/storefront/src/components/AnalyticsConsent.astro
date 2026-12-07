@@ -1,0 +1,76 @@
+---
+import type { Locale } from '../contracts/catalog';
+import { privacyCopy } from '../i18n/privacy';
+
+interface Props { locale: Locale; measurementId: string }
+const { locale, measurementId } = Astro.props;
+const copy = privacyCopy[locale];
+---
+<aside class="analytics-consent" data-analytics-consent data-measurement-id={measurementId} role="region" aria-label={copy.title} hidden>
+  <div class="analytics-consent__copy">
+    <strong>{copy.analyticsTitle}</strong>
+    <p>{copy.notice} <a href={`/${locale}/privacy/`}>{copy.more}</a></p>
+  </div>
+  <div class="analytics-consent__actions">
+    <button type="button" class="analytics-consent__accept" data-analytics-accept>{copy.accept}</button>
+    <button type="button" data-analytics-reject>{copy.reject}</button>
+  </div>
+</aside>
+<script is:inline>
+  (() => {
+    const panel = document.querySelector('[data-analytics-consent]');
+    if (!panel) return;
+    const id = panel.dataset.measurementId;
+    const key = 'jwleria.analytics-consent.v1';
+    const denied = { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+    const allowed = { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+    const saved = () => { try { return localStorage.getItem(key); } catch { return null; } };
+    const store = (value) => { try { localStorage.setItem(key, value); } catch {} };
+    const loadAnalytics = () => {
+      if (!id) return;
+      window[`ga-disable-${id}`] = false;
+      if (window.__jwleriaGaLoaded) {
+        window.gtag?.('consent', 'update', allowed);
+        return;
+      }
+      window.__jwleriaGaLoaded = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ window.dataLayer.push(arguments); };
+      window.gtag('consent', 'default', denied);
+      window.gtag('consent', 'update', allowed);
+      window.gtag('js', new Date());
+      window.gtag('config', id, { send_page_view: true });
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+      document.head.appendChild(script);
+    };
+    const choice = saved();
+    panel.hidden = choice === 'granted' || choice === 'denied';
+    if (choice === 'granted') loadAnalytics();
+    panel.querySelector('[data-analytics-accept]')?.addEventListener('click', () => {
+      store('granted'); panel.hidden = true; loadAnalytics();
+    });
+    panel.querySelector('[data-analytics-reject]')?.addEventListener('click', () => {
+      store('denied'); panel.hidden = true;
+      if (window.gtag) window.gtag('consent', 'update', denied);
+      if (id) window[`ga-disable-${id}`] = true;
+    });
+    document.querySelectorAll('[data-analytics-settings]').forEach((button) => button.addEventListener('click', () => {
+      panel.hidden = false;
+      panel.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }));
+  })();
+</script>
+<style>
+  .analytics-consent { position: fixed; z-index: 1000; inset-inline-start: auto; inset-inline-end: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display: grid; gap: .65rem; inline-size: min(24rem, calc(100vw - 2rem)); margin: 0; padding: .75rem .85rem; border: 1px solid var(--line); background: #fcfaf6; color: var(--ink); box-shadow: 0 4px 18px #1714111a; }
+  .analytics-consent[hidden] { display: none; }
+  .analytics-consent__copy { max-inline-size: 100%; }
+  .analytics-consent__copy strong { font: 500 .92rem/1.35 var(--text); }
+  .analytics-consent__copy p { margin: .15rem 0 0; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+  .analytics-consent__copy a { color: inherit; text-underline-offset: .18em; }
+  .analytics-consent__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+  .analytics-consent__actions button { min-block-size: 2.3rem; padding: .4rem .65rem; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: .82rem; cursor: pointer; }
+  .analytics-consent__actions .analytics-consent__accept { background: transparent; color: var(--ink); }
+  @media (max-width: 42rem) { .analytics-consent { inset-inline-end: max(.5rem, env(safe-area-inset-right)); bottom: max(.5rem, env(safe-area-inset-bottom)); inline-size: min(21rem, calc(100vw - 1rem)); gap: .5rem; padding: .65rem .7rem; } }
+</style>

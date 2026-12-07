@@ -1,0 +1,17 @@
+---
+import type { Locale, PublicProduct } from '../contracts/catalog';
+import { t } from '../i18n/ui';
+import { getMoreProducts } from '../server/catalog';
+import { CATALOG_PAGE_SIZE } from '../server/listing-page-size.mjs';
+import ProductCard from './ProductCard.astro';
+
+interface Props { locale: Locale; shown?: PublicProduct[] }
+const { locale, shown = [] } = Astro.props;
+const products = await getMoreProducts(CATALOG_PAGE_SIZE - shown.length, shown).catch(() => []);
+---
+{products.length > 0 && (
+  <section class="section section--tight" aria-labelledby="h-additional-products">
+    <div class="section-head"><h2 id="h-additional-products">{t(locale).product.related}</h2></div>
+    <div class="grid grid--4">{products.map(product => <ProductCard product={product} locale={locale} />)}</div>
+  </section>
+)}

@@ -1,34 +1,24 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProductCard from '../../components/ProductCard.astro';
+import HomeCampaign from '../../components/HomeCampaign.astro';
+import { siteHomeTitle } from '../../components/site-share-image';
+import DeferredContent from '../../components/DeferredContent.astro';
 import WhatsAppContact from '../../components/WhatsAppContact.astro';
-import { getBrands, getCategories, getLatestProducts } from '../../server/catalog';
+import { getBrands } from '../../server/catalog';
 import { href, isLocale, t } from '../../i18n/ui';
-import { OWN_COLLECTION, TIERS, artClass } from '../../components/view';
+import { OWN_COLLECTION, TIERS } from '../../components/view';
 
 
 const { locale } = Astro.params;
 if (!isLocale(locale)) return new Response('Not found', {status:404});
 const s = t(locale);
-const [directory, latest] = await Promise.all([getBrands(), getLatestProducts(6)]);
+const directory = await getBrands();
 const brands = directory
   .filter((b) => b.slug !== OWN_COLLECTION)
   .sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name));
-const categories = getCategories();
 ---
-<BaseLayout locale={locale} title={s.tagline} description={s.hero.lead} path="/">
-  <section class="hero">
-    <img class="hero__img" src="/images/hero-editorial.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async" />
-    <div class="hero__copy">
-      {s.hero.eyebrow && <p class="eyebrow reveal">{s.hero.eyebrow}</p>}
-      <h1 class="reveal reveal--2">{s.hero.title}</h1>
-      <p class="hero__lead reveal reveal--3">{s.hero.lead}</p>
-      <div class="actions reveal reveal--3">
-        <a class="btn btn--solid" href={href(locale, '/brands/')}>{s.hero.primary}</a>
-        <a class="btn" href={href(locale, '/catalog/')}>{s.hero.secondary}</a>
-      </div>
-    </div>
-  </section>
+<BaseLayout locale={locale} title={siteHomeTitle} path="/" imagePreload={{ src: '/images/home-campaign/tone-loro-piana-690.webp', srcset: '/images/home-campaign/tone-loro-piana-480.webp 480w, /images/home-campaign/tone-loro-piana-690.webp 690w', sizes: '(max-width: 50rem) 50vw, 26vw' }}>
+  <HomeCampaign locale={locale} />
 
   <section class="section" aria-labelledby="h-brands">
     <div class="wrap section-head">
@@ -43,9 +33,9 @@ const categories = getCategories();
           data-brand-motion
           aria-controls="brand-strip"
           aria-pressed="false"
-          aria-label={locale === 'ar' ? 'إيقاف حركة العلامات' : 'Pause brand movement'}
-          data-pause-label={locale === 'ar' ? 'إيقاف حركة العلامات' : 'Pause brand movement'}
-          data-play-label={locale === 'ar' ? 'تشغيل حركة العلامات' : 'Resume brand movement'}
+          aria-label={s.campaign.pauseStrip}
+          data-pause-label={s.campaign.pauseStrip}
+          data-play-label={s.campaign.playStrip}
         >
           <svg class="brand-motion__pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
           <svg class="brand-motion__play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 10 7-10 7Z" /></svg>
@@ -65,39 +55,17 @@ const categories = getCategories();
     </nav>
   </section>
 
-  <section class="section section--tight" aria-labelledby="h-cats">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 id="h-cats">{s.categories.title}</h2>
-          <p>{s.categories.lead}</p>
-        </div>
-      </div>
-      <div class="tiles">
-        {categories.map((c) => (
-          <a class="tile" href={href(locale, `/categories/${c.slug}/`)}>
-            <span class="media"><img class={artClass(c.image, c.slug)} src={c.image} alt="" width="800" height="1000" loading="lazy" decoding="async" /></span>
-            <span class="tile__name">{c.name[locale]}<span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span></span>
-          </a>
-        ))}
-      </div>
+  <DeferredContent source={href(locale, '/home-categories/')}>
+    <div class="wrap deferred-home-link">
+      <a class="btn" href={href(locale, '/categories/')}>{s.categories.title}</a>
     </div>
-  </section>
+  </DeferredContent>
 
-  <section class="section section--tight" aria-labelledby="h-latest">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 id="h-latest">{s.latest.title}</h2>
-          <p>{s.latest.lead}</p>
-        </div>
-        <a class="link-quiet" href={href(locale, '/catalog/')}>{s.viewAll}</a>
-      </div>
-      <div class="grid">
-        {latest.map((p) => <ProductCard product={p} locale={locale} columns={3} />)}
-      </div>
+  <DeferredContent source={href(locale, '/home-collections/')}>
+    <div class="wrap deferred-home-link">
+      <a class="btn" href={href(locale, '/catalog/')}>{s.nav.catalog}</a>
     </div>
-  </section>
+  </DeferredContent>
 
   <section class="band" aria-labelledby="h-inquiry">
     <div class="wrap">
@@ -107,6 +75,7 @@ const categories = getCategories();
     </div>
   </section>
 </BaseLayout>
+
 
 <script>
   const strip = document.getElementById('brand-strip');

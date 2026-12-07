@@ -1,0 +1,16 @@
+---
+import ProductCard from '../../../../components/ProductCard.astro';
+import { getProductModel, getRelatedProducts } from '../../../../server/catalog';
+import { CATALOG_PAGE_SIZE } from '../../../../server/listing-page-size.mjs';
+import { isLocale } from '../../../../i18n/ui';
+
+export const partial = true;
+const { locale, slug } = Astro.params;
+const model = isLocale(locale) ? await getProductModel(slug ?? '') : undefined;
+if (!isLocale(locale) || !model) return new Response(null, { status: 404 });
+const related = await getRelatedProducts(model.selected, CATALOG_PAGE_SIZE, model.key);
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+---
+{related.length > 0 && <div class="grid grid--4">
+  {related.map((product) => <ProductCard product={product} locale={locale} />)}
+</div>}

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdditionalProducts from '../../components/AdditionalProducts.astro';
 import { isLocale, t } from '../../i18n/ui';
 import { inquiryChannel } from '../../components/view';
 import WhatsAppContact from '../../components/WhatsAppContact.astro';
@@ -24,5 +25,6 @@ const s = t(locale);
       <WhatsAppContact locale={locale} />
       <p class="note" style="margin-top:2rem">{s.footer.rights}</p>
     </div>
+    <AdditionalProducts locale={locale} />
   </div>
 </BaseLayout>

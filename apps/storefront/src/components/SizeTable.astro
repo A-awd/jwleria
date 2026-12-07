@@ -1,6 +1,6 @@
 ---
 import type { Locale, ProductModel } from '../contracts/catalog';
-import { href, optionLabel, t } from '../i18n/ui';
+import { localized, localizedLang, href, optionLabel, t } from '../i18n/ui';
 import { sizeTable } from './variant-selection.mjs';
 import Chevron from './Chevron.astro';
 import VariantText from './VariantText.astro';
@@ -21,12 +21,12 @@ const table = sizeTable(model);
       <tbody>
         {table.rows.map((row) => (
           <tr aria-current={row.current ? 'true' : undefined}>
-            <th scope="row"><VariantText text={row.option.value[locale]} lang={row.option.valueLang} /></th>
+            <th scope="row"><VariantText text={localized(row.option.value, locale)} lang={localizedLang(row.option.value, locale, row.option.valueLang)} /></th>
             <td>{row.current
               ? <bdi dir="ltr">{row.reference}</bdi>
               : <a href={href(locale, `/products/${row.slug}/`)} data-variant-link data-option-kind={table.kind} data-option-key={row.key} data-ref={row.reference} data-photo={row.photo ? '1' : '0'}><bdi dir="ltr">{row.reference}</bdi></a>}</td>
             <td>
-              {row.facts.map((fact) => <span class="size-table__fact">{optionLabel(locale, fact.kind, fact.label)}: <VariantText text={fact.value[locale]} lang={fact.valueLang} /></span>)}
+              {row.facts.map((fact) => <span class="size-table__fact">{optionLabel(locale, fact.kind, fact.label)}: <VariantText text={localized(fact.value, locale)} lang={localizedLang(fact.value, locale, fact.valueLang)} /></span>)}
               {row.options.length > 0 && <span class="size-table__fact">{row.options.map((o) => s.variants.count(o.kind, o.count)).join(s.sizes.separator)}</span>}
             </td>
           </tr>

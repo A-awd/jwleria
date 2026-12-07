@@ -1,0 +1,54 @@
+---
+import ProductCard from '../../components/ProductCard.astro';
+import { getBrands, getLatestProducts, getProducts } from '../../server/catalog';
+import { CATALOG_PAGE_SIZE } from '../../server/listing-page-size.mjs';
+import { href, isLocale, t } from '../../i18n/ui';
+import { OWN_COLLECTION, TIERS } from '../../components/view';
+
+export const partial = true;
+const { locale } = Astro.params;
+if (!isLocale(locale)) return new Response(null, { status: 404 });
+const s = t(locale);
+const [directory, latest] = await Promise.all([getBrands(), getLatestProducts(CATALOG_PAGE_SIZE)]);
+const brands = directory
+  .filter((b) => b.slug !== OWN_COLLECTION)
+  .sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name));
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+const brandSelections = await Promise.all(brands.map(async (brand) => {
+  const { items } = await getProducts({ brand: brand.slug, pageSize: 4 });
+  return { brand, products: items.filter((product) => product.image) };
+}));
+const featured = new Set(brandSelections.flatMap(({ products }) => products.map((product) => product.id)));
+const remaining = latest.filter((product) => !featured.has(product.id)).slice(0, Math.max(0, CATALOG_PAGE_SIZE - featured.size));
+---
+  {brandSelections.filter(({ products }) => products.length).map(({ brand, products }) => (
+    <section class="section section--tight home-brand-section" aria-labelledby={`h-brand-${brand.slug}`}>
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id={`h-brand-${brand.slug}`} class="brand-name" lang="en" dir="ltr">{brand.name}</h2>
+        </div>
+        <div class="grid grid--4">
+          {products.map((product) => <ProductCard product={product} locale={locale} brand={brand} />)}
+        </div>
+        <div class="home-brand-section__action">
+          <a class="btn" href={href(locale, `/brands/${brand.slug}/`)} aria-label={`${s.brands.viewProducts} · ${brand.name}`}>{s.brands.viewProducts}</a>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  {remaining.length > 0 && <section class="section section--tight" aria-labelledby="h-latest">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 id="h-latest">{s.latest.title}</h2>
+          <p>{s.latest.lead}</p>
+        </div>
+        <a class="link-quiet" href={href(locale, '/catalog/')}>{s.viewAll}</a>
+      </div>
+      <div class="grid grid--4">
+        {remaining.map((p) => <ProductCard product={p} locale={locale} />)}
+      </div>
+    </div>
+  </section>}
+

@@ -1,12 +1,15 @@
 ---
 import type { Locale } from '../contracts/catalog';
 import { catalogMode, getCategories } from '../server/catalog';
-import { href, otherLocale, t } from '../i18n/ui';
+import { href, localized, t } from '../i18n/ui';
+import { privacyCopy } from '../i18n/privacy';
+import WhatsAppContact from './WhatsAppContact.astro';
+import LanguageMenu from './LanguageMenu.astro';
 
 interface Props { locale: Locale; path: string }
 const { locale, path } = Astro.props;
 const s = t(locale);
-const other = otherLocale(locale);
+const privacy = privacyCopy[locale];
 ---
 <footer class="site-footer">
   <div class="wrap">
@@ -20,15 +23,66 @@ const other = otherLocale(locale);
         <li><a href={href(locale, '/brands/')}>{s.nav.brands}</a></li>
         <li><a href={href(locale, '/catalog/')}>{s.nav.catalog}</a></li>
         <li><a href={href(locale, '/about/')}>{s.nav.about}</a></li>
-        <li><a href={href(other, path)} hreflang={other} lang={other}>{t(other).langName}</a></li>
+        <li><a href={href(locale, '/privacy/')}>{privacy.title}</a></li>
+        <li><LanguageMenu locale={locale} path={path} placement="footer" /></li>
       </ul>
       <ul class="footer-nav">
-        {getCategories().map((c) => <li><a href={href(locale, `/categories/${c.slug}/`)}>{c.name[locale]}</a></li>)}
+        {getCategories().map((c) => <li><a href={href(locale, `/categories/${c.slug}/`)}>{localized(c.name, locale)}</a></li>)}
       </ul>
     </div>
     <div class="footer-base">
+      <div class="footer-social">
+        <a href="https://www.instagram.com/jwleria/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r=".9" fill="currentColor" stroke="none" />
+          </svg>
+          {s.footer.instagram}
+        </a>
+        <a href="https://www.tiktok.com/@jwleria.sa" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13.6 2h3.2a5 5 0 0 0 4.4 4.2v3.3a8.4 8.4 0 0 1-4.4-1.4v7.5a6.4 6.4 0 1 1-6.4-6.4c.4 0 .7 0 1 .1v3.4a3 3 0 1 0 2.2 2.9V2Z" />
+          </svg>
+          {s.footer.tiktok}
+        </a>
+        <WhatsAppContact locale={locale} variant="menu" class="footer-whatsapp" />
+        <a href="mailto:info@jwleria.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m4 7 8 6 8-6" />
+          </svg>
+          <span>{s.footer.email}</span>
+        </a>
+        <button type="button" data-analytics-settings>{privacy.manage}</button>
+      </div>
       {catalogMode() === 'preview' && <p class="fine">{s.footer.preview}</p>}
       <p class="fine">© Jwleria</p>
     </div>
   </div>
 </footer>
+<style>
+  .footer-social {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+  }
+  .footer-social a, .footer-social :global(.footer-whatsapp) {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-block-size: 2.75rem;
+    padding-inline: .7rem;
+    border: 1px solid var(--line);
+    border-radius: .35rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+  }
+  .footer-social a:hover { border-color: var(--ink); }
+  .footer-social button { min-block-size: 2.75rem; padding-inline: .7rem; border: 1px solid var(--line); border-radius: .35rem; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  .footer-social svg, .footer-social :global(.footer-whatsapp svg) { inline-size: 1.15rem; block-size: 1.15rem; flex: none; }
+  .footer-social :global(.footer-whatsapp:disabled) { color: var(--muted); }
+</style>

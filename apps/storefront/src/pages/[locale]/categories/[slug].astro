@@ -1,33 +1,49 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AdditionalProducts from '../../../components/AdditionalProducts.astro';
 import Pagination from '../../../components/Pagination.astro';
 import ProductCard from '../../../components/ProductCard.astro';
-import { getCategories, getCategory, getProducts } from '../../../server/catalog';
-import { href, isLocale, resultCount, t } from '../../../i18n/ui';
+import { getCategories, getCategory, getCategoryBrands, getProducts } from '../../../server/catalog';
+import { CATALOG_PAGE_SIZE } from '../../../server/listing-page-size.mjs';
+import { localized, href, isLocale, resultCount, t } from '../../../i18n/ui';
 
 
 const { locale, slug } = Astro.params;
 const category = getCategory(slug ?? '');
 if (!isLocale(locale) || !category) return Astro.redirect('/404/');
 const s = t(locale);
-const result = await getProducts({ category: category.slug, page: Number(Astro.url.searchParams.get('page')) });
+const brands = (await getCategoryBrands(category.slug)).sort((a, b) => a.name.localeCompare(b.name));
+const requestedBrand = Astro.url.searchParams.get('brand');
+const selectedBrand = brands.find((brand) => brand.slug === requestedBrand);
+const categoryPath = href(locale, `/categories/${category.slug}/`);
+const result = await getProducts({ category: category.slug, brand: selectedBrand?.slug, page: Number(Astro.url.searchParams.get('page')), pageSize: CATALOG_PAGE_SIZE });
 const products = result.items;
 const others = getCategories().filter((c) => c.slug !== category.slug);
 ---
-<BaseLayout locale={locale} title={category.name[locale]} description={`${category.name[locale]} — ${s.categories.lead}`} path={`/categories/${category.slug}/`} image={category.image}>
+<BaseLayout locale={locale} title={localized(category.name, locale)} description={`${localized(category.name, locale)} — ${s.categories.lead}`} path={`/categories/${category.slug}/`} image={category.image}>
   <div class="wrap">
     <header class="page-head">
       <p class="crumb"><a href={href(locale, '/categories/')}>{s.nav.categories}</a></p>
-      <h1>{category.name[locale]}</h1>
-      <p class="lead">{resultCount(locale, result)}</p>
+      <h1>{localized(category.name, locale)}</h1>
+      {(!category.showWhenEmpty || result.total > 0) && <p class="lead">{resultCount(locale, result)}</p>}
     </header>
+    {category.featuredBrand && <nav class="chips" aria-label={s.nav.brands}>
+      <a class="chip" href={href(locale, `/brands/${category.featuredBrand.slug}/`)}>{localized(category.featuredBrand.name, locale)}</a>
+    </nav>}
+    {brands.length > 0 && <nav class="chips" aria-label={s.categories.byBrand}>
+      <a class="chip" href={categoryPath} aria-current={selectedBrand ? undefined : 'true'}>{s.categories.allBrands}</a>
+      {brands.map((brand) => (
+        <a class="chip" href={`${categoryPath}?brand=${brand.slug}`} aria-current={selectedBrand?.slug === brand.slug ? 'true' : undefined} lang="en" dir="ltr">{brand.name}</a>
+      ))}
+    </nav>}
     {products.length > 0
-      ? <div class="grid grid--4">{products.map((p, i) => <ProductCard product={p} locale={locale} eager={i < 2} priority={i===0} />)}</div>
+      ? <div class="grid grid--4">{products.map((p, i) => <ProductCard product={p} locale={locale} brand={selectedBrand} eager={i < 2} priority={i===0} />)}</div>
       : <div class="pending"><p>{s.categories.empty}</p></div>}
     <Pagination locale={locale} result={result} url={Astro.url} />
+    {!selectedBrand && (!category.showWhenEmpty || products.length > 0) && <AdditionalProducts locale={locale} shown={products} />}
     <section class="section" aria-labelledby="h-other">
       <h2 id="h-other" class="eyebrow">{s.categories.other}</h2>
-      <nav class="chips">{others.map((c) => <a class="chip" href={href(locale, `/categories/${c.slug}/`)}>{c.name[locale]}</a>)}</nav>
+      <nav class="chips">{others.map((c) => <a class="chip" href={href(locale, `/categories/${c.slug}/`)}>{localized(c.name, locale)}</a>)}</nav>
     </section>
   </div>
 </BaseLayout>

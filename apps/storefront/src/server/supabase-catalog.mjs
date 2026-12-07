@@ -1,9 +1,13 @@
+import { reviewedArabicFact } from '../components/product-facts.mjs';
+import { catalogText, westernNumbers } from '../i18n/display-numbers.mjs';
 import {responsiveImages} from './responsive-media.mjs';
+import { CATALOG_PAGE_SIZE } from './listing-page-size.mjs';
 import {MODEL_INDEX_VARIANTS, MODEL_PAGE_VARIANTS, SIZE_KINDS, assembleIndexedModel, assembleModel, orderOptionKinds, singleModel} from '../components/variant-selection.mjs';
 
-const FIELDS = 'id,slug,reference,brand_slug,category_slug,collection_slug,collection_kind,collection_ar,collection_en,name_ar,name_en,description_ar,description_en,images,image_variants,media_state,published_at';
+const FIELDS = 'id,slug,reference,brand_slug,category_slug,collection_slug,collection_kind,collection_ar,collection_en,name_ar,name_en,description_ar,description_en,name_fr,name_es,description_fr,description_es,collection_fr,collection_es,images,image_variants,media_state,published_at';
 const MODEL_FIELDS = `${FIELDS},model_key,model_name,variant_count,options_summary`;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const jwleriaCodePattern = /^[1-9][0-9]{4}$/;
 const kindPattern = /^[a-z][a-z0-9_]{0,39}$/;
 // Model text is never stricter than the row it comes from, or applying the migration would break pages
 // that render today: model names copy or shorten the row's names (publicProduct accepts any length),
@@ -15,7 +19,10 @@ const identifier = value => present(value) && !/[\u0000-\u001f\u007f]/.test(valu
 const integer = (n, fallback, max) => Number.isFinite(Number(n)) && Number(n) >= 1 ? Math.min(Math.floor(Number(n)), max) : fallback;
 
 export function normalizeSearch(s = '') {
-  return String(s).normalize('NFKC').toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).trim().slice(0, 200);
+  return westernNumbers(String(s).normalize('NFKC'))
+    // The catalog search index uses decimal points, including for Code 11.59.
+    .replace(/(\d),(?=\d{1,2}(?![\d,]))/g, '$1.')
+    .toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').trim().slice(0, 200);
 }
 
 /**
@@ -46,15 +53,24 @@ export function publicProduct(row) {
     if (typeof row[field] !== 'string' || !row[field].trim()) throw new Error('Incomplete published catalog');
   }
   const officialUrl = officialPage(row.official_url, row.reference);
+  const jwleriaCode = row.jwleria_code;
   return {
     ...(officialUrl ? { officialUrl } : {}),
-    id: row.id, slug: row.slug, reference: row.reference,
+    ...(Number.isInteger(jwleriaCode) && jwleriaCode >= 10000 && jwleriaCode <= 99999 ? { jwleriaCode } : {}),
+    ...(row.dimensions_image_url === `https://jwleria.com/api/dimensions/${row.slug}.svg` ? { dimensionsImageUrl: row.dimensions_image_url } : {}),
+    id: row.id, slug: row.slug, reference: westernNumbers(row.reference),
     brandSlug: row.brand_slug, categorySlug: row.category_slug,
     collectionSlug: row.collection_slug,
     collectionKind: collectionKind === 'source_group' ? 'source-group' : 'collection',
-    collection: { ar: row.collection_ar, en: row.collection_en },
-    name: { ar: row.name_ar, en: row.name_en },
-    summary: { ar: row.description_ar || `${row.name_ar} — ${row.collection_ar}`, en: row.description_en || `${row.name_en} — ${row.collection_en}` }, image: row.images[0] ?? null, images: [...row.images],
+    collection: { ar: catalogText(row.collection_ar), en: catalogText(row.collection_en), ...(present(row.collection_fr) ? {fr: catalogText(row.collection_fr)} : {}), ...(present(row.collection_es) ? {es: catalogText(row.collection_es)} : {}) },
+    name: { ar: catalogText(row.name_ar), en: catalogText(row.name_en), ...(present(row.name_fr) ? {fr: catalogText(row.name_fr)} : {}), ...(present(row.name_es) ? {es: catalogText(row.name_es)} : {}) },
+    summary: {
+      ar: catalogText(row.description_ar || `${row.name_ar} — ${row.collection_ar}`),
+      en: catalogText(row.description_en || `${row.name_en} — ${row.collection_en}`),
+      ...(present(row.description_fr) ? {fr: catalogText(row.description_fr)} : {}),
+      ...(present(row.description_es) ? {es: catalogText(row.description_es)} : {}),
+    },
+    image: row.images[0] ?? null, images: [...row.images],
     imageVariants:responsiveImages(row.image_variants,row.images,factsOnly),
     mediaKind: factsOnly ? 'facts-only' : 'verified-product', isPreview: false, addedAt: row.published_at,
   };
@@ -121,14 +137,14 @@ async function request(config, query, fetcher, relation = 'jwl_catalog', feature
 
 const localized = (value, message) => {
   if (!value || typeof value !== 'object' || Array.isArray(value) || !present(value.ar) || !present(value.en)) throw new Error(message);
-  return {ar: value.ar, en: value.en};
+  return {ar: catalogText(value.ar), en: catalogText(value.en), ...(present(value.fr) ? {fr: catalogText(value.fr)} : {}), ...(present(value.es) ? {es: catalogText(value.es)} : {})};
 };
 // A value without a reviewed Arabic translation keeps its English text and is marked as English. So is a
 // reviewed "translation" that keeps a trademark in Latin script (Oystersteel, Sundust, D-blue): the Arabic
 // page shows Latin text either way, and it needs lang/dir marking to be read and spoken correctly.
 const latinOnly = text => /[A-Za-z]/.test(text) && !/[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]/.test(text);
 const valueLang = (lang, value, message) => {
-  if (![undefined, null, 'ar', 'en'].includes(lang)) throw new Error(message);
+  if (![undefined, null, 'ar', 'en', 'fr', 'es'].includes(lang)) throw new Error(message);
   return lang === 'en' || (lang !== 'ar' && latinOnly(value.ar)) ? {valueLang: /** @type {'en'} */ ('en')} : {};
 };
 
@@ -170,7 +186,7 @@ export function queryModels(config, query = {}, fetcher = fetch) {
 }
 
 async function listing(config, query, fetcher, source) {
-  const pageSize = integer(query.pageSize, 12, 48);
+  const pageSize = integer(query.pageSize, 12, CATALOG_PAGE_SIZE);
   const page = integer(query.page, 1, 10000);
   const params = new URLSearchParams({ select: source.fields, order: 'published_at.desc,id.asc', limit: String(pageSize), offset: String((page - 1) * pageSize) });
   for (const [key, field] of [['brand','brand_slug'],['category','category_slug'],['collection','collection_slug']]) {
@@ -196,13 +212,32 @@ export async function readProduct(config, slug, fetcher = fetch) {
   return rows[0] ? publicProduct(rows[0]) : undefined;
 }
 
+/** A five-digit code resolves to its exact public variant. Other terms continue through catalog search. */
+export async function readProductSlugByCode(config, value, fetcher = fetch) {
+  const code = westernNumbers(String(value ?? '').normalize('NFKC')).trim();
+  if (!jwleriaCodePattern.test(code)) return undefined;
+  const feature = 'jwl_catalog_slug_by_code';
+  return withFallback(config, feature, async () => {
+    const response = await get(config, `/rest/v1/rpc/${feature}`, new URLSearchParams({ p_code: code }), fetcher, { feature });
+    if (!response.ok) throw new Error(`Product code read failed (${response.status})`);
+    const slug = await response.json();
+    if (slug === null) return undefined;
+    if (typeof slug !== 'string' || !slugPattern.test(slug)) throw new Error('Invalid product code response');
+    return slug;
+  }, async () => undefined);
+}
+
 function variantOptions(value) {
   if (!Array.isArray(value) || value.length > 8) throw new Error('Invalid variant options');
   const kinds = new Set();
   return value.map(o => {
     if (!o || typeof o !== 'object' || !kindPattern.test(o.kind) || kinds.has(o.kind) || !identifier(o.key)) throw new Error('Invalid variant options');
     kinds.add(o.kind);
-    return {kind: o.kind, key: o.key, label: localized(o.label, 'Invalid variant options'), value: localized(o.value, 'Invalid variant options'), ...valueLang(o.value_lang, o.value, 'Invalid variant options')};
+    const message = 'Invalid variant options';
+    const text = localized(o.value, message);
+    const ar = reviewedArabicFact(text.ar);
+    const language = valueLang(o.value_lang, text, message);
+    return {kind: o.kind, key: o.key, label: localized(o.label, message), value: ar ? {...text, ar} : text, ...(ar ? {} : language)};
   });
 }
 
@@ -210,7 +245,7 @@ function variantSpecs(value) {
   if (!Array.isArray(value) || value.length > 40) throw new Error('Invalid variant specs');
   return value.map(s => {
     if (!s || typeof s !== 'object' || !kindPattern.test(s.kind)) throw new Error('Invalid variant specs');
-    return {kind: s.kind, label: localized(s.label, 'Invalid variant specs'), value: localized(s.value, 'Invalid variant specs'), ...valueLang(s.value_lang, s.value, 'Invalid variant specs')};
+    return {kind: s.kind, label: localized(s.label, 'Invalid variant specs'), value: localized(s.value, 'Invalid variant specs'), ...(s.measurements ? { measurements: s.measurements } : {}), ...valueLang(s.value_lang, s.value, 'Invalid variant specs')};
   });
 }
 
@@ -244,7 +279,7 @@ export function productModel(data, slug) {
 function variantLink(row) {
   if (!row || typeof row !== 'object' || !identifier(row.id) || !slugPattern.test(row.slug ?? '') || !present(row.reference)) throw new Error('Invalid model variant link');
   if (!Number.isSafeInteger(row.position) || row.position < 0 || typeof row.is_primary !== 'boolean' || typeof row.has_image !== 'boolean') throw new Error('Invalid model variant link');
-  return {id: row.id, slug: row.slug, reference: row.reference, options: variantOptions(row.options), position: row.position, isPrimary: row.is_primary, hasImage: row.has_image};
+  return {id: row.id, slug: row.slug, reference: westernNumbers(row.reference), options: variantOptions(row.options), position: row.position, isPrimary: row.is_primary, hasImage: row.has_image};
 }
 
 /** @returns {import('../contracts/catalog').ModelSize[]} */
@@ -269,7 +304,7 @@ function representativeImage(value) {
   const {images, imageVariants} = publicProduct({...SHAPE, images: value.images, image_variants: value.image_variants, media_state: 'approved_media'});
   if (!images.length) throw new Error('Invalid representative image');
   const sizeOption = value.size_option === null || value.size_option === undefined ? undefined : variantOptions([value.size_option])[0];
-  return {slug: value.slug, reference: value.reference, images, imageVariants, sizeOption, sameSize: value.same_size};
+  return {slug: value.slug, reference: westernNumbers(value.reference), images, imageVariants, sizeOption, sameSize: value.same_size};
 }
 // The fixed identity a representative image is validated against; only its images and their variants are taken from it.
 const SHAPE = {id: 'representative', slug: 'representative', reference: 'representative', brand_slug: 'representative', category_slug: 'representative', collection_slug: 'representative',
@@ -300,12 +335,16 @@ export function productModelIndex(data, slug) {
 /** @returns {Promise<import('../contracts/catalog').ProductModel | undefined>} */
 export async function readProductModel(config, slug, fetcher = fetch) {
   if (!slugPattern.test(slug)) return undefined;
-  // The complete read first; the bounded older read only while the v2 function does not exist yet.
-  return withFallback(config, 'jwl_product_model_v2', async () => {
-    const response = await get(config, '/rest/v1/rpc/jwl_product_model_v2', new URLSearchParams({p_slug: slug}), fetcher, {feature: 'jwl_product_model_v2'});
+  return readIndexedProductModel(config, slug, fetcher, 'jwl_product_model_v3', () =>
+    readIndexedProductModel(config, slug, fetcher, 'jwl_product_model_v2', () => readBoundedProductModel(config, slug, fetcher)));
+}
+
+function readIndexedProductModel(config, slug, fetcher, feature, fallback) {
+  return withFallback(config, feature, async () => {
+    const response = await get(config, `/rest/v1/rpc/${feature}`, new URLSearchParams({ p_slug: slug }), fetcher, { feature });
     if (!response.ok) throw new Error(`Product model read failed (${response.status})`);
     return productModelIndex(await response.json(), slug);
-  }, () => readBoundedProductModel(config, slug, fetcher));
+  }, fallback);
 }
 
 function readBoundedProductModel(config, slug, fetcher) {
@@ -327,15 +366,21 @@ export async function listCollections(config, brand, fetcher = fetch) {
   if (!response.ok) throw new Error(`Collections read failed (${response.status})`);
   const rows = await response.json();
   if (!Array.isArray(rows) || rows.some(r=>!slugPattern.test(r.collection_slug) || typeof r.collection_ar !== 'string' || typeof r.collection_en !== 'string')) throw new Error('Invalid collection response');
-  return rows.map(r=>({slug:r.collection_slug,name:{ar:r.collection_ar,en:r.collection_en}}));
+  return rows.map(r=>({slug:r.collection_slug,name:{ar:catalogText(r.collection_ar),en:catalogText(r.collection_en)}}));
 }
 
-export async function listPublishedBrands(config,fetcher=fetch) {
-  const url=new URL('/rest/v1/jwl_brands',configuration(config));
-  url.search=new URLSearchParams({select:'brand_slug,brand_name,brand_tier',order:'brand_slug.asc',limit:'500'}).toString();
-  const headers={apikey:config.key};
-  if(!config.key.startsWith('sb_publishable_'))headers.Authorization=`Bearer ${config.key}`;
-  const response=await fetcher(url,{headers,signal:AbortSignal.timeout(8000),redirect:'manual'});
+export function listPublishedBrands(config,fetcher=fetch) {
+  return readPublishedBrands(config, '/rest/v1/jwl_brands', {}, fetcher);
+}
+
+export function listCategoryBrands(config,category,fetcher=fetch) {
+  if(!slugPattern.test(category))return Promise.resolve([]);
+  return readPublishedBrands(config, '/rest/v1/jwl_category_brands', {category_slug:`eq.${category}`}, fetcher);
+}
+
+async function readPublishedBrands(config,path,filters,fetcher) {
+  const params=new URLSearchParams({select:'brand_slug,brand_name,brand_tier',order:'brand_slug.asc',limit:'500',...filters});
+  const response=await get(config,path,params,fetcher);
   if(!response.ok)throw new Error(`Brand directory read failed (${response.status})`);
   const rows=await response.json();
   return publishedBrands(rows);
@@ -344,7 +389,10 @@ export async function listPublishedBrands(config,fetcher=fetch) {
 /** @returns {import('../contracts/catalog').Brand[]} */
 function publishedBrands(rows) {
   if(!Array.isArray(rows)||rows.some(r=>!r||!slugPattern.test(r.brand_slug)||typeof r.brand_name!=='string'||!r.brand_name.trim()||!['luxury','accessible','contemporary'].includes(r.brand_tier)))throw new Error('Invalid brand directory');
-  return rows.map(r=>({id:`brand-${r.brand_slug}`,slug:r.brand_slug,name:r.brand_name,tier:r.brand_tier,summary:{ar:`مختارات ${r.brand_name}. الاستفسار عن التفاصيل عبر واتساب.`,en:`${r.brand_name} selections. Ask about the details on WhatsApp.`}}));
+  return rows.map(r=>{
+    const name=catalogText(r.brand_name);
+    return {id:`brand-${r.brand_slug}`,slug:r.brand_slug,name,tier:r.brand_tier,summary:{ar:`مختارات ${name}. الاستفسار عن التفاصيل عبر واتساب.`,en:`${name} selections. Ask about the details on WhatsApp.`}};
+  });
 }
 
 // One database snapshot avoids waiting for three separate metadata round trips.
@@ -362,17 +410,17 @@ export function readBrandModelsPage(config, brand, query = {}, fetcher = fetch) 
 
 async function brandPage(config, brand, query, fetcher, source) {
   if(!slugPattern.test(brand))throw new Error('Invalid brand page identity');
-  const params = new URLSearchParams({p_brand:brand,p_page:String(integer(query.page,1,10000)),p_page_size:String(integer(query.pageSize,12,48))});
+  const params = new URLSearchParams({p_brand:brand,p_page:String(integer(query.page,1,10000)),p_page_size:String(integer(query.pageSize,12,CATALOG_PAGE_SIZE))});
   const response=await get(config,`/rest/v1/rpc/${source.fn}`,params,fetcher,{feature:source.feature});
   if(!response.ok)throw new Error(`Brand page read failed (${response.status})`);
   const data=await response.json();
   if(!data||!Array.isArray(data.items)||!Array.isArray(data.collections)||data.collections.length>200||!Array.isArray(data.brands)||data.brands.length>500)throw new Error('Invalid brand page response');
   for(const field of ['total','page','pageSize','pages'])if(!Number.isSafeInteger(data[field])||data[field]<0)throw new Error('Invalid brand page pagination');
-  if(data.pageSize<1||data.pageSize>48||data.pages!==Math.ceil(data.total/data.pageSize)||data.page<1||data.page>Math.max(1,data.pages)||data.items.length>data.pageSize||data.items.some(row=>row.brand_slug!==brand))throw new Error('Invalid brand page pagination');
+  if(data.pageSize<1||data.pageSize>CATALOG_PAGE_SIZE||data.pages!==Math.ceil(data.total/data.pageSize)||data.page<1||data.page>Math.max(1,data.pages)||data.items.length>data.pageSize||data.items.some(row=>row.brand_slug!==brand))throw new Error('Invalid brand page pagination');
   const items=data.items.map(source.map);
   if(data.collections.some(r=>!r||!slugPattern.test(r.collection_slug)||typeof r.collection_ar!=='string'||typeof r.collection_en!=='string'))throw new Error('Invalid collection response');
   const brands=publishedBrands(data.brands);
   const target=data.brand===null?undefined:publishedBrands([data.brand])[0];
   if(target&&target.slug!==brand)throw new Error('Invalid brand page identity');
-  return {result:{items,total:data.total,page:data.page,pageSize:data.pageSize,pages:data.pages,unit:source.unit},collections:data.collections.map(r=>({slug:r.collection_slug,name:{ar:r.collection_ar,en:r.collection_en}})),brands,brand:target};
+  return {result:{items,total:data.total,page:data.page,pageSize:data.pageSize,pages:data.pages,unit:source.unit},collections:data.collections.map(r=>({slug:r.collection_slug,name:{ar:catalogText(r.collection_ar),en:catalogText(r.collection_en)}})),brands,brand:target};
 }

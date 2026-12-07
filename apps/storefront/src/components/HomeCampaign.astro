@@ -1,0 +1,146 @@
+---
+import type { Locale } from '../contracts/catalog';
+import { localized, href, t } from '../i18n/ui';
+import picks from './home-campaign-picks.json';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const s = t(locale);
+const ar = locale === 'ar';
+const path = '/images/home-campaign';
+const slides = [
+  { brand: 'Loro Piana', brandSlug: 'loro-piana', image: 'tone-loro-piana-690', narrow: 'tone-loro-piana-480', width: 690, height: 966, label: s.campaign.ivoryJacket },
+  { brand: 'LOEWE', brandSlug: 'loewe', image: 'tone-loewe-960', narrow: 'tone-loewe-480', width: 960, height: 1450, label: s.campaign.hammockBag },
+  { brand: 'Longchamp', brandSlug: 'longchamp', image: 'tone-longchamp-960', narrow: 'tone-longchamp-480', width: 960, height: 960, label: s.campaign.lePliageBag },
+] as const;
+const sizes = '(max-width: 50rem) 50vw, 26vw';
+---
+<section class="home-campaign" aria-labelledby="home-campaign-title" data-home-campaign>
+  <div class="home-campaign__track" dir={ar ? 'rtl' : 'ltr'} data-carousel-track>
+    {slides.map((slide, index) => {
+      const pick = picks[slide.brandSlug];
+      return (
+      <figure class="home-campaign__slide">
+        <a class="home-campaign__primary" href={href(locale, '/brands/' + slide.brandSlug + '/')} aria-label={slide.brand + ' · ' + slide.label}>
+          <img class:list={{ 'home-campaign__image--square': slide.width === slide.height }} src={path + '/' + slide.image + '.webp'}
+            srcset={path + '/' + slide.narrow + '.webp 480w, ' + path + '/' + slide.image + '.webp ' + slide.width + 'w'}
+            sizes={sizes}
+            width={slide.width} height={slide.height}
+            alt=""
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : 'low'} decoding="async" />
+        </a>
+        <a class="home-campaign__pick" href={href(locale, '/products/' + pick.slug + '/')} aria-label={localized(pick.name, locale)}>
+          <img class:list={{ 'home-campaign__image--square': pick.width === pick.height }}
+            src={path + '/' + pick.file}
+            srcset={path + '/' + pick.narrow + ' 480w, ' + path + '/' + pick.file + ' ' + pick.width + 'w'}
+            sizes={sizes} width={pick.width} height={pick.height} alt=""
+            loading={index === 0 ? 'eager' : 'lazy'} fetchpriority="low" decoding="async" />
+        </a>
+        <figcaption class="home-campaign__brand" lang="en" dir="ltr">{slide.brand}</figcaption>
+      </figure>
+      );
+    })}
+  </div>
+  <div class="home-campaign__copy" dir={ar ? 'rtl' : 'ltr'}>
+    <h1 id="home-campaign-title">{s.tagline}</h1>
+    <div class="home-campaign__actions">
+      <a class="btn btn--solid" href={href(locale, '/catalog/')}>{s.campaign.catalogue}</a>
+      <a href={href(locale, '/brands/')}>{s.campaign.brands}</a>
+    </div>
+    <div class="home-campaign__controls" data-carousel-controls hidden
+      data-count="{n} / {m}"
+      data-play={s.campaign.play}
+      data-pause={s.campaign.pause}>
+      <div class="carousel__controls">
+        <button type="button" class="carousel__btn carousel__btn--prev" data-carousel-prev aria-label={s.campaign.prev}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <span class="carousel__count" data-carousel-count aria-live="off" dir="ltr">1 / {slides.length}</span>
+        <button type="button" class="carousel__btn carousel__btn--next" data-carousel-next aria-label={s.campaign.next}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+        <button type="button" class="carousel__btn carousel__btn--toggle" data-carousel-toggle aria-pressed="false">
+          <svg class="carousel__pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.2" height="14" /><rect x="13.8" y="5" width="3.2" height="14" /></svg>
+          <svg class="carousel__play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+        </button>
+      </div>
+      <div class="carousel__dots">
+        {slides.map((slide) => <button type="button" class="carousel__dot" data-carousel-dot aria-label={slide.brand} />)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initCarousel } from './gallery-carousel.mjs';
+
+  initCarousel(document.querySelector<HTMLElement>('[data-home-campaign]'), { interval: 2000, resumeAfterInteraction: true });
+</script>
+
+<style>
+  .home-campaign {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+    direction: ltr;
+    background: #fff;
+  }
+  .home-campaign__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    min-width: 0;
+    min-height: clamp(31rem, 44vw, 46rem);
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .home-campaign__slide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; margin: 0; min-width: 0; background: #fff; scroll-snap-align: center; overflow: hidden; }
+  .home-campaign__primary, .home-campaign__pick { position: relative; display: block; min-width: 0; height: 100%; overflow: hidden; }
+  .home-campaign__primary, .home-campaign__pick { background: #fff; }
+  .home-campaign__slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+  .home-campaign__slide img.home-campaign__image--square { object-position: center; }
+  .home-campaign__pick::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    background: rgb(0 0 0 / 28%);
+    pointer-events: none;
+  }
+  .home-campaign__brand {
+    grid-column: 1 / -1;
+    color: var(--ink);
+    padding: .6rem 1rem;
+    border-block-end: 1px solid var(--line);
+    text-align: center;
+    font: clamp(1.2rem, 2vw, 1.55rem)/1.3 var(--serif-latin);
+    letter-spacing: .06em;
+  }
+  .home-campaign__copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: clamp(1.25rem, 3vw, 2.75rem);
+    padding: clamp(2rem, 6vw, 7rem);
+    color: var(--ink);
+    background: #fff;
+  }
+  .home-campaign h1 { margin: 0; max-width: 13ch; font-size: clamp(2.65rem, 5vw, 5.5rem); }
+  .home-campaign__actions { display: flex; flex-wrap: wrap; gap: .7rem 1.25rem; align-items: center; font-size: var(--s-1); }
+  .home-campaign__controls { border-top: 1px solid var(--line); padding-top: .75rem; }
+  .home-campaign__controls .carousel__controls { justify-content: flex-start; }
+  .home-campaign__controls .carousel__dots { margin-top: .3rem; }
+  .home-campaign__controls .carousel__dot { width: 2rem; }
+  .home-campaign a:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+  @media (max-width: 50rem) {
+    .home-campaign { grid-template-columns: minmax(0, 1fr); }
+    .home-campaign__track { width: 100%; min-height: 0; height: clamp(14rem, 74vw, 27rem); }
+    .home-campaign__copy { padding: 1.1rem var(--gutter) 1.4rem; gap: .85rem; }
+    .home-campaign__controls { padding-top: .5rem; }
+    .home-campaign h1 { max-width: 16ch; font-size: clamp(2.35rem, 7vw, 3.4rem); }
+  }
+</style>

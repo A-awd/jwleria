@@ -1,21 +1,36 @@
 ---
 import '../styles/global.css';
 import { env } from 'node:process';
-import { inquiryChannel } from '../components/view';
 import { catalogMode } from '../server/catalog';
 import type { Locale } from '../contracts/catalog';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import InquiryDialog from '../components/InquiryDialog.astro';
-import { dirOf, pageLinks, t } from '../i18n/ui';
+import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
+import AnalyticsConsent from '../components/AnalyticsConsent.astro';
+import { siteShareImage } from '../components/site-share-image';
+import { dirOf, href, ogLocale, pageLinks, t } from '../i18n/ui';
+import { locales } from '../i18n/locales.mjs';
+import { privacyCopy } from '../i18n/privacy';
 
 /** canonicalPath names the page's canonical twin (a model's primary variant); path stays the visited page. */
-interface Props { locale: Locale; title: string; description: string; path: string; canonicalPath?: string; image?: string | null }
-const { locale, title, description, path, canonicalPath = path, image = '/images/hero-editorial.webp' } = Astro.props;
-const fullTitle = `${title} · Jwleria`;
+interface Props { locale: Locale; title: string; description?: string; path: string; canonicalPath?: string; image?: string | null; noindex?: boolean; imagePreload?: { src: string; srcset: string; sizes: string } }
+const { locale, title, description, path, canonicalPath = path, image = siteShareImage, noindex = false, imagePreload } = Astro.props;
+const fullTitle = path === '/' ? title : `${title} · Jwleria`;
+const supabaseUrl = env.SUPABASE_URL || import.meta.env.SUPABASE_URL;
+let mediaOrigin: string | undefined;
+try {
+  const parsedSupabaseUrl = new URL(supabaseUrl ?? '');
+  if (parsedSupabaseUrl.protocol === 'https:' && parsedSupabaseUrl.hostname.endsWith('.supabase.co')) {
+    mediaOrigin = parsedSupabaseUrl.origin;
+  }
+} catch {
+  // Leave the optional connection hint out if the public media origin is unavailable.
+}
 const live = (env.PUBLIC_RELEASE || import.meta.env.PUBLIC_RELEASE) === 'live';
+const measurementId = live ? env.PUBLIC_GA_MEASUREMENT_ID || import.meta.env.PUBLIC_GA_MEASUREMENT_ID : undefined;
 const origin = env.PUBLIC_SITE_ORIGIN || import.meta.env.PUBLIC_SITE_ORIGIN;
-if (live && (catalogMode() !== 'live' || !inquiryChannel().live || !origin)) throw new Error('Live release requires the genuine catalog, verified WhatsApp and site origin');
+if (live && (catalogMode() !== 'live' || !origin)) throw new Error('Live release requires the genuine catalog and site origin');
 let site: URL | undefined;
 if (origin) {
   site = new URL(origin);
@@ -23,6 +38,32 @@ if (origin) {
 }
 const absolute = (value: string) => site ? new URL(value, site).href : value;
 const links = pageLinks(locale, canonicalPath, site);
+const indexable = live && !noindex;
+const copy = t(locale);
+const breadcrumbItems = (() => {
+  if (!indexable || path === '/') return [];
+  const parts = path.split('/').filter(Boolean);
+  const root = { name: 'Jwleria', item: absolute(href(locale, '/')) };
+  const section = parts[0];
+  const sectionName = section === 'brands' ? copy.nav.brands
+    : section === 'categories' ? copy.nav.categories
+    : section === 'catalog' || section === 'products' ? copy.nav.catalog
+    : section === 'about' ? copy.nav.about : undefined;
+  const sectionPath = section === 'products' ? '/catalog/' : `/${section}/`;
+  const trail = [root];
+  if (sectionName) trail.push({ name: parts.length === 1 ? title : sectionName, item: absolute(href(locale, sectionPath)) });
+  if (parts.length > 1 || !sectionName) trail.push({ name: title, item: links.canonical });
+  return trail.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, item: item.item }));
+})();
+const structuredData = site && indexable ? {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', '@id': `${site.origin}/#organization`, name: 'Jwleria', url: site.origin },
+    { '@type': 'WebSite', '@id': `${site.origin}/#website`, name: 'Jwleria', url: site.origin, inLanguage: locales },
+    ...(breadcrumbItems.length ? [{ '@type': 'BreadcrumbList', itemListElement: breadcrumbItems }] : []),
+  ],
+} : undefined;
+const jsonLd = structuredData && JSON.stringify(structuredData).replace(/[<>&\u2028\u2029]/g, (char) => ({ '<': '\\u003c', '>': '\\u003e', '&': '\\u0026', '\u2028': '\\u2028', '\u2029': '\\u2029' })[char] ?? char);
 ---
 <!doctype html>
 <html lang={locale} dir={dirOf(locale)}>
@@ -30,10 +71,12 @@ const links = pageLinks(locale, canonicalPath, site);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <meta name="robots" content={live ? 'index, follow' : 'noindex, nofollow'} />
-    {live && <link rel="canonical" href={links.canonical} />}
+    {description && <meta name="description" content={description} />}
+    <meta name="robots" content={indexable ? 'index, follow, noimageindex' : 'noindex, nofollow, noimageindex'} />
+    {indexable && <link rel="canonical" href={links.canonical} />}
     <meta name="theme-color" content="#fcfaf6" />
+    {mediaOrigin && <link rel="preconnect" href={mediaOrigin} crossorigin />}
+    {imagePreload && <link rel="preload" as="image" href={imagePreload.src} imagesrcset={imagePreload.srcset} imagesizes={imagePreload.sizes} fetchpriority="high" />}
     <link rel="stylesheet" href="/fonts/preview-fonts.css" />
     <script is:inline>
       {
@@ -43,20 +86,28 @@ const links = pageLinks(locale, canonicalPath, site);
         }
       }
     </script>
-    {links.alternates.map(([lang, url]) => <link rel="alternate" hreflang={lang} href={url} />)}
-    {live && <meta property="og:url" content={links.canonical} />}
+    {!noindex && links.alternates.map(([lang, url]) => <link rel="alternate" hreflang={lang} href={url} />)}
+    {indexable && <meta property="og:url" content={links.canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Jwleria" />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    {description && <meta property="og:description" content={description} />}
     {image && <meta property="og:image" content={absolute(image)} />}
-    <meta property="og:locale" content={locale === 'ar' ? 'ar_SA' : 'en_GB'} />
+    {image === siteShareImage && <>
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+    </>}
+    <meta property="og:locale" content={ogLocale[locale]} />
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
   </head>
   <body>
     <a class="skip" href="#main">{t(locale).skip}</a>
     <Header locale={locale} path={path} />
     <main id="main" tabindex="-1"><slot /></main>
     <Footer locale={locale} path={path} />
+    <FloatingWhatsApp locale={locale} />
     <InquiryDialog locale={locale} />
+    {measurementId && <AnalyticsConsent locale={locale} measurementId={measurementId} />}
   </body>
 </html>

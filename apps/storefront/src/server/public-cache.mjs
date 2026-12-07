@@ -1,3 +1,5 @@
+import { locales } from '../i18n/locales.mjs';
+
 // Only anonymous public HTML is shared. Search, APIs, auth and media approval stay fresh.
 const FRESH_SECONDS = 60;
 // After the fresh minute a copy may be served while one background render replaces it, never past ten minutes.
@@ -10,10 +12,12 @@ const refreshing = new Map();
 // Astro renders its error page for a failed request by running the middleware again with the same Request and
 // locals. That pass must not serve, refresh or store the page's copy, so each request scope is handled once.
 const handled = new WeakSet();
-const route = /^\/(?:ar|en)\/(?:$|(?:brands|categories)\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?|catalog\/|about\/|products\/[a-z0-9]+(?:-[a-z0-9]+)*\/(?:variant\/)?)$/;
+const localeRoute = new RegExp(`^/(?:${locales.join('|')})/(?:$|(?:brands|categories)/(?:[a-z0-9]+(?:-[a-z0-9]+)*/)?|catalog/|home-(?:categories|collections)/|about/|products/[a-z0-9]+(?:-[a-z0-9]+)*/(?:(?:variant|related)/)?)$`);
+const sitemapRoute = /^\/sitemap(?:\.xml|-static\.xml|-products\/[1-9]\d*\.xml)$/;
 function shareableRequest(request) {
   const url = new URL(request.url);
-  if (request.method !== 'GET' || !route.test(url.pathname) || request.headers.has('Authorization') || request.headers.has('Cookie')) return false;
+  if (request.method !== 'GET' || (!localeRoute.test(url.pathname) && !sitemapRoute.test(url.pathname)) || request.headers.has('Authorization') || request.headers.has('Cookie')) return false;
+  if (sitemapRoute.test(url.pathname) && url.search) return false;
   for (const [key, value] of url.searchParams) {
     if (url.searchParams.getAll(key).length !== 1) return false;
     if (key === 'page' || key === 'pageSize') {
@@ -25,7 +29,7 @@ function shareableRequest(request) {
   return true;
 }
 function shareableResponse(response) {
-  return response.status === 200 && /^text\/html(?:;|$)/i.test(response.headers.get('Content-Type') ?? '')
+  return response.status === 200 && /^(?:text\/html|application\/xml)(?:;|$)/i.test(response.headers.get('Content-Type') ?? '')
     && !response.headers.has('Set-Cookie') && !/(?:private|no-store|no-cache)/i.test(response.headers.get('Cache-Control') ?? '')
     && !response.headers.get('Vary')?.split(',').some(value => !['accept-encoding'].includes(value.trim().toLowerCase()));
 }

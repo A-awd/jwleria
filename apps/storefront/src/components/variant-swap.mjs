@@ -6,12 +6,14 @@
 // - each shown choice is one history entry, so Back and Forward step through the variants a visitor chose, and a
 //   restored address is shown without writing another entry.
 
-const PRODUCT = /^\/(ar|en)\/products\/([a-z0-9]+(?:-[a-z0-9]+)*)\/$/;
+import { isLocale } from '../i18n/locales.mjs';
+
+const PRODUCT = /^\/([a-z]{2})\/products\/([a-z0-9]+(?:-[a-z0-9]+)*)\/$/;
 
 /** The locale and slug of a product page path, or undefined. @param {string} pathname */
 export function variantPath(pathname) {
   const match = PRODUCT.exec(pathname);
-  return match ? {locale: match[1], slug: match[2]} : undefined;
+  return match && isLocale(match[1]) ? {locale: match[1], slug: match[2]} : undefined;
 }
 
 /** The path that renders only a variant's product block: about half a page, without the layout or related pieces. */

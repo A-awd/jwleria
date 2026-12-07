@@ -1,0 +1,27 @@
+---
+import DirectoryProductCard from '../../components/DirectoryProductCard.astro';
+import { getCategoryCovers } from '../../server/catalog';
+import { localized, isLocale, t } from '../../i18n/ui';
+
+export const partial = true;
+const { locale } = Astro.params;
+if (!isLocale(locale)) return new Response(null, { status: 404 });
+const s = t(locale);
+const categories = await getCategoryCovers();
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+---
+{categories.length > 0 && <section class="section section--tight" aria-labelledby="h-cats">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2 id="h-cats">{s.categories.title}</h2>
+        <p>{s.categories.lead}</p>
+      </div>
+    </div>
+    <ul class="grid grid--4 category-cards">
+      {categories.map(({ category, product }) => (
+        <DirectoryProductCard directory="categories" slug={category.slug} name={localized(category.name, locale)} locale={locale} product={product} />
+      ))}
+    </ul>
+  </div>
+</section>}

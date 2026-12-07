@@ -1,7 +1,8 @@
 /** Public catalog fields only. Internal source and operational data never belong here. */
-export type Locale = 'ar' | 'en';
+export type Locale = 'ar' | 'en' | 'fr' | 'es';
+export type CatalogLocale = 'ar' | 'en';
 
-export type LocalizedText = Record<Locale, string>;
+export type LocalizedText = Record<CatalogLocale, string> & Partial<Record<Exclude<Locale, CatalogLocale>, string>>;
 
 export type BrandTier = 'luxury' | 'accessible' | 'contemporary';
 
@@ -11,13 +12,16 @@ export interface Brand {
   name: string;
   tier: BrandTier;
   summary: LocalizedText;
+  officialSite?: LocalizedText;
 }
 
 export interface Category {
   id: string;
   slug: string;
   name: LocalizedText;
-  image: string;
+  image: string | null;
+  showWhenEmpty?: boolean;
+  featuredBrand?: { slug: string; name: LocalizedText };
 }
 
 /** Visible credit for an approved open-licence image; absent for owner/permission grants. */
@@ -64,6 +68,7 @@ export interface PublicProduct {
   id: string;
   slug: string;
   reference: string;
+  jwleriaCode?: number;
   brandSlug: string;
   categorySlug: string;
   name: LocalizedText;
@@ -80,6 +85,7 @@ export interface PublicProduct {
   addedAt: string;
   /** Decision 0027: the brand's own page for exactly this reference, when the database verified one; never guessed. */
   officialUrl?: string;
+  dimensionsImageUrl?: string;
   /** Present on listing rows read from the model projection. */
   model?: ModelSummary;
 }
@@ -90,7 +96,7 @@ export interface VariantOption {
   key: string;
   label: LocalizedText;
   value: LocalizedText;
-  valueLang?: 'en';
+  valueLang?: Locale;
 }
 
 /** A translated fact; valueLang 'en' marks a value that keeps its English source text. */
@@ -98,7 +104,7 @@ export interface VariantSpec {
   kind: string;
   label: LocalizedText;
   value: LocalizedText;
-  valueLang?: 'en';
+  valueLang?: Locale;
 }
 
 /** One existing catalog row of a model as a link: enough to offer its options without loading it. */

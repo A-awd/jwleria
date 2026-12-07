@@ -1,0 +1,41 @@
+---
+import type { Locale, PublicProduct } from '../contracts/catalog';
+import { href, t } from '../i18n/ui';
+import ImageCredit from './ImageCredit.astro';
+import { hasGrayCardTile, productMedia } from './product-media.mjs';
+import { artClass } from './view';
+
+interface Props {
+  directory: 'brands' | 'categories';
+  slug: string;
+  name: string;
+  locale: Locale;
+  product?: PublicProduct;
+}
+
+const { directory, slug, name, locale, product } = Astro.props;
+const isBrand = directory === 'brands';
+const url = href(locale, `/${directory}/${slug}/`);
+const s = t(locale);
+const label = product ? s.brands.viewProducts : s.categories.browse;
+const image = product?.imageVariants?.[0];
+const credit = image?.attribution ?? image?.permissionCredit;
+---
+<li class:list={['card', { 'directory-card--empty': !product }]} data-brand-cover={isBrand ? slug : undefined} data-category-cover={isBrand ? undefined : slug} data-category={product?.categorySlug}>
+  {product && <a class:list={['media', 'media--tile', { 'media--white': image?.canvas === 'white_square', 'media--flat': hasGrayCardTile(product) }]} href={url} tabindex="-1" aria-hidden="true">
+    <img class={artClass(product.image, product.categorySlug, product.reference)} {...productMedia(product)} alt="" loading="lazy" decoding="async" />
+  </a>}
+  {credit && <ImageCredit credit={credit} locale={locale} card />}
+  <div class="card__body">
+    <h3 class:list={['directory-card__name', { 'brand-name': isBrand }]} lang={isBrand ? 'en' : undefined} dir={isBrand ? 'ltr' : undefined}>{name}</h3>
+    {!product && <p class="directory-card__status">{s.categories.empty}</p>}
+    <a class="btn directory-card__action" href={url} aria-label={`${label} · ${name}`}>{label}</a>
+  </div>
+</li>
+
+<style>
+  .directory-card--empty { border: 1px solid var(--line); padding: clamp(1rem, 3vw, 1.75rem); }
+  .directory-card__status { margin: .4rem 0 0; color: var(--muted); }
+  .directory-card__name { margin: 0; overflow-wrap: anywhere; }
+  .directory-card__action { align-self: center; margin-top: auto; min-width: 0; max-width: 100%; text-align: center; white-space: normal; }
+</style>

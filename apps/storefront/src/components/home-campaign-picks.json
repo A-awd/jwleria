@@ -1,0 +1,35 @@
+{
+  "loro-piana": {
+    "slug": "loro-piana-frm0080-w000-01e3fd7b",
+    "name": {
+      "ar": "سترة باركسفيل بلا أكمام من الكشمير",
+      "en": "Parksville Vest in Baby Cashmere"
+    },
+    "narrow": "tone-in-use-loro-piana-480.webp",
+    "file": "tone-in-use-loro-piana-690.webp",
+    "width": 690,
+    "height": 966
+  },
+  "loewe": {
+    "slug": "loewe-a03918mx02-0018",
+    "name": {
+      "ar": "حقيبة أمازونا متوسطة",
+      "en": "Medium Amazona bag"
+    },
+    "narrow": "tone-in-use-loewe-480.webp",
+    "file": "tone-in-use-loewe-960.webp",
+    "width": 960,
+    "height": 1450
+  },
+  "longchamp": {
+    "slug": "longchamp-10278hfp001",
+    "name": {
+      "ar": "حقيبة يد Le Roseau، مقاس صغير جدًا، أسود",
+      "en": "Le Roseau XS Handbag — Black"
+    },
+    "narrow": "tone-in-use-longchamp-480.webp",
+    "file": "tone-in-use-longchamp-960.webp",
+    "width": 960,
+    "height": 960
+  }
+}

@@ -1,12 +1,18 @@
-import type { Locale } from '../contracts/catalog';
+import type { Locale, LocalizedText } from '../contracts/catalog';
 import { withBrand } from '../components/inquiry-message.mjs';
+import { catalogLocale, locales } from './locales.mjs';
+import { fr, es } from './romance';
 
-export const locales = ['ar', 'en'] as const satisfies readonly Locale[];
-export const isLocale = (v: unknown): v is Locale => v === 'ar' || v === 'en';
+export { catalogLocale, isLocale, locales } from './locales.mjs';
 export const dirOf = (l: Locale) => (l === 'ar' ? 'rtl' : 'ltr');
-export const otherLocale = (l: Locale): Locale => (l === 'ar' ? 'en' : 'ar');
 export const href = (l: Locale, path = '/') => `/${l}${path.startsWith('/') ? path : `/${path}`}`;
 export const localeParams = () => locales.map((locale) => ({ params: { locale } }));
+export const localized = (text: LocalizedText, l: Locale) => text[l] ?? text.en;
+export const localizedLang = (text: LocalizedText, locale: Locale, source?: Locale): Locale | undefined => {
+  if (text[locale] !== undefined) return locale === 'en' ? undefined : locale;
+  return locale === 'ar' ? source : 'en';
+};
+export const ogLocale: Record<Locale, string> = { ar: 'ar_SA', en: 'en_GB', fr: 'fr_FR', es: 'es_ES' };
 
 // Option counts use each noun's correct Arabic form: واحد/مثنى for 1–2, plural for 3–10, singular from 11.
 type ArabicForms = readonly [one: string, two: string, few: string, many: string, other: string];
@@ -43,6 +49,14 @@ export function englishCount(kind: string, n: number) {
 
 const ar = {
   langName: 'العربية',
+  changeLanguage: 'اختيار اللغة',
+  pagination: { label: 'صفحات المنتجات', prev: 'السابق', next: 'التالي', count: (n: number, total: number) => `الصفحة ${n} من ${total}` },
+  campaign: {
+    catalogue: 'تصفّح الكتالوج', brands: 'تصفّح العلامات',
+    play: 'تشغيل العرض التلقائي للعلامات', pause: 'إيقاف العرض التلقائي للعلامات',
+    prev: 'العلامة السابقة', next: 'العلامة التالية', pauseStrip: 'إيقاف حركة العلامات', playStrip: 'تشغيل حركة العلامات',
+    ivoryJacket: 'جاكيت بلون عاجي', hammockBag: 'حقيبة هاموك', lePliageBag: 'حقيبة لو بلياج وان',
+  },
   skip: 'الانتقال إلى المحتوى',
   tagline: 'مختارات من عالم الفخامة',
   nav: { brands: 'العلامات', categories: 'الفئات', catalog: 'الكتالوج', about: 'عن Jwleria' },
@@ -50,6 +64,12 @@ const ar = {
   search: 'بحث',
   contact: 'التواصل معنا',
   whatsapp: { contact: 'التواصل عبر واتساب', pending: 'قيد التجهيز', pendingDescription: 'سيتاح التواصل المباشر فور تجهيز رقم واتساب.' },
+  findPiece: {
+    label: 'الاستفسار عن قطعة',
+    prompt: 'إذا لم تجد القطعة المطلوبة، أرسل لنا عبر الواتس لنتحقق لك.',
+    message: 'مرحبًا، أبحث عن قطعة لم أجدها في موقع جيولريا. هل يمكنكم التحقق من توفرها؟',
+    pending: 'واتساب قيد التجهيز',
+  },
   cta: 'التواصل عبر واتساب لمعرفة السعر',
   preview: 'عرض تجريبي',
   previewNote: 'صورة توضيحية مولَّدة لأغراض المعاينة، وليست منتجاً حقيقياً.',
@@ -64,6 +84,7 @@ const ar = {
   },
   brands: {
     title: 'دليل العلامات',
+    viewProducts: 'عرض كل المنتجات',
     lead: 'أسماء من الفخامة الكلاسيكية والميسّرة والمعاصرة. ظهور الاسم لا يعني توفّر قطعه.',
     all: 'الكل',
     count: (n: number) => `${n} علامة`,
@@ -71,20 +92,23 @@ const ar = {
     ownLead: 'قطع للمعاينة من مختاراتنا الخاصة.',
     pendingTitle: 'المختارات قيد الإعداد',
     pendingText: 'لا توجد قطع معروضة لهذه العلامة حالياً.',
+    official: 'موقع العلامة الرسمي',
     ask: 'الاستفسار عن هذه العلامة',
     sameTier: 'من الفئة نفسها',
     back: 'العودة إلى الدليل',
   },
   tiers: { luxury: 'الفخامة العليا', accessible: 'الفخامة الميسّرة', contemporary: 'المعاصر' },
-  categories: { title: 'القطع حسب الفئة', lead: 'من الساعات إلى حقائب السفر.', empty: 'لا توجد قطع معروضة في هذه الفئة بعد.', other: 'فئات أخرى' },
+  categories: { title: 'القطع حسب الفئة', lead: 'من الساعات إلى الملابس والأقلام.', empty: 'لا توجد قطع معروضة في هذه الفئة بعد.', browse: 'استكشف الفئة', other: 'فئات أخرى', byBrand: 'تصفية حسب العلامة', allBrands: 'كل العلامات' },
   latest: { title: 'أحدث المختارات', lead: 'أحدث القطع المعروضة من الأزياء والساعات والمجوهرات.' },
   inquiryBand: { title: 'تفاصيل القطع عبر واتساب', text: 'الاستفسار عن السعر والتوفر متاح عبر واتساب بمرجع القطعة أو صورتها.' },
   catalog: {
     title: 'الكتالوج',
     lead: 'جميع القطع المعروضة حالياً.',
-    q: 'البحث بالاسم أو المرجع',
+    q: 'البحث بالاسم أو رمز جيولريا أو المرجع',
     category: 'الفئة',
     any: 'كل الفئات',
+    brand: 'العلامة',
+    anyCollection: 'كل المجموعات',
     apply: 'عرض النتائج',
     clear: 'مسح',
     results: (n: number) => `${n} قطعة`,
@@ -96,7 +120,9 @@ const ar = {
     details: 'التفاصيل',
     collection: 'المجموعة',
     category: 'الفئة',
-    confirm: 'يُؤكَّد التوفر وكل التفاصيل في المحادثة.',
+    confirm: 'راسلنا لمعرفة السعر والتوفر.',
+    jwleriaCode: 'رمز جيولريا',
+    modelNumber: 'رقم الموديل لدى العلامة',
     officialPage: 'عرض المنتج على موقع العلامة',
     gallery: {
       role: 'عرض صور متتابع',
@@ -108,6 +134,8 @@ const ar = {
       play: 'تشغيل العرض التلقائي',
     },
     related: 'مختارات أخرى',
+    browseMore: 'تصفّح المزيد من القطع',
+    dataLanguage: '',
     views: ['المشهد الكامل', 'تفصيل', 'تفصيل قريب'],
     how: 'طريقة الاستفسار',
     noPhoto: 'لا توجد صورة معتمدة لهذا المرجع بعد.',
@@ -156,6 +184,9 @@ const ar = {
   footer: {
     rights: 'أسماء العلامات التجارية ملك لأصحابها. Jwleria جهة مستقلة، غير تابعة لهذه العلامات ولا تمثلها.',
     preview: 'نسخة معاينة غير منشورة. الصور الحالية توضيحية مولَّدة.',
+    instagram: 'إنستغرام',
+    tiktok: 'تيك توك',
+    email: 'البريد الإلكتروني',
   },
   about: {
     title: 'عن Jwleria',
@@ -174,6 +205,14 @@ const ar = {
 
 const en: typeof ar = {
   langName: 'English',
+  changeLanguage: 'Choose language',
+  pagination: { label: 'Product pages', prev: 'Previous', next: 'Next', count: (n, total) => `Page ${n} of ${total}` },
+  campaign: {
+    catalogue: 'Explore the catalogue', brands: 'Explore the brands',
+    play: 'Play automatic brand slideshow', pause: 'Pause automatic brand slideshow',
+    prev: 'Previous brand', next: 'Next brand', pauseStrip: 'Pause brand movement', playStrip: 'Resume brand movement',
+    ivoryJacket: 'Ivory jacket', hammockBag: 'Hammock bag', lePliageBag: 'Le Pliage One bag',
+  },
   skip: 'Skip to content',
   tagline: 'Selections from the world of luxury',
   nav: { brands: 'Brands', categories: 'Categories', catalog: 'Catalogue', about: 'About' },
@@ -181,6 +220,12 @@ const en: typeof ar = {
   search: 'Search',
   contact: 'Contact',
   whatsapp: { contact: 'Contact on WhatsApp', pending: 'Coming soon', pendingDescription: 'Direct contact will be available once the WhatsApp number is ready.' },
+  findPiece: {
+    label: 'Ask about an item',
+    prompt: 'If you can’t find the item you’re looking for, message us on WhatsApp and we’ll check for you.',
+    message: 'Hello, I’m looking for an item I couldn’t find on Jwleria. Could you check whether it’s available?',
+    pending: 'WhatsApp coming soon',
+  },
   cta: 'Contact on WhatsApp for the price',
   preview: 'Preview',
   previewNote: 'Generated illustrative image for preview purposes — not a real product.',
@@ -195,6 +240,7 @@ const en: typeof ar = {
   },
   brands: {
     title: 'The brand directory',
+    viewProducts: 'View all products',
     lead: 'Names from classic, accessible and contemporary luxury. A listed name does not imply availability.',
     all: 'All',
     count: (n: number) => `${n} brands`,
@@ -202,20 +248,23 @@ const en: typeof ar = {
     ownLead: 'Preview pieces from our own selection.',
     pendingTitle: 'Selection in preparation',
     pendingText: 'No pieces from this house are currently on view.',
+    official: 'Official brand website',
     ask: 'Ask about this house',
     sameTier: 'In the same tier',
     back: 'Back to the directory',
   },
   tiers: { luxury: 'Luxury', accessible: 'Accessible luxury', contemporary: 'Contemporary' },
-  categories: { title: 'Browse by category', lead: 'From watches to luggage.', empty: 'No pieces are shown in this category yet.', other: 'Other categories' },
+  categories: { title: 'Browse by category', lead: 'From watches to clothing and pens.', empty: 'No pieces are shown in this category yet.', browse: 'Explore category', other: 'Other categories', byBrand: 'Filter by brand', allBrands: 'All brands' },
   latest: { title: 'Latest in the edit', lead: 'The latest pieces on view across fashion, watches and jewellery.' },
   inquiryBand: { title: 'Item details via WhatsApp', text: 'Price and availability inquiries are available on WhatsApp with the item\'s reference or photo.' },
   catalog: {
     title: 'Catalogue',
     lead: 'Every piece currently on view.',
-    q: 'Search by name or reference',
+    q: 'Search by name, Jwleria code or reference',
     category: 'Category',
     any: 'All categories',
+    brand: 'Brand',
+    anyCollection: 'All collections',
     apply: 'Show results',
     clear: 'Clear',
     results: (n: number) => `${n} pieces`,
@@ -227,7 +276,9 @@ const en: typeof ar = {
     details: 'Details',
     collection: 'Collection',
     category: 'Category',
-    confirm: 'Availability and every detail are confirmed in conversation.',
+    confirm: 'Contact us for price and availability.',
+    jwleriaCode: 'Jwleria code',
+    modelNumber: 'Brand model number',
     officialPage: 'View on the brand’s website',
     gallery: {
       role: 'carousel',
@@ -239,6 +290,8 @@ const en: typeof ar = {
       play: 'Play the slideshow',
     },
     related: 'You may also like',
+    browseMore: 'Browse more pieces',
+    dataLanguage: '',
     views: ['Full view', 'Detail', 'Close detail'],
     how: 'How to inquire',
     noPhoto: 'No approved photograph of this reference yet.',
@@ -278,6 +331,9 @@ const en: typeof ar = {
   footer: {
     rights: 'Brand names belong to their respective owners. Jwleria is independent and is not affiliated with or endorsed by these brands.',
     preview: 'Unpublished preview. Current images are generated illustrations.',
+    instagram: 'Instagram',
+    tiktok: 'TikTok',
+    email: 'Email',
   },
   about: {
     title: 'About',
@@ -294,11 +350,12 @@ const en: typeof ar = {
   notFound: { title: 'Page not found', home: 'Back to home' },
 };
 
-export const ui = { ar, en };
+export type SiteCopy = typeof ar;
+export const ui: Record<Locale, SiteCopy> = { ar, en, fr, es };
 export const t = (l: Locale) => ui[l];
 
 /** The label of an option or spec kind (one source for both): the reviewed translation when known, otherwise the catalog's own label. */
-export const optionLabel = (l: Locale, kind: string, fallback: Record<Locale, string>) => ui[l].variants.kinds[kind] ?? fallback[l];
+export const optionLabel = (l: Locale, kind: string, fallback: Partial<Record<Locale, string>>) => ui[l].variants.kinds[kind] ?? fallback[l] ?? fallback[catalogLocale(l)] ?? kind;
 /** A listing total names what it counts: model cards from the model projection, otherwise catalog rows. */
 export const resultCount = (l: Locale, page: { total: number; unit?: 'models' | 'products' }) =>
   page.unit === 'models' ? ui[l].catalog.models(page.total) : ui[l].catalog.results(page.total);
@@ -307,6 +364,6 @@ export function pageLinks(l: Locale, canonicalPath: string, site?: URL) {
   const absolute = (path: string) => (site ? new URL(path, site).href : path);
   return {
     canonical: absolute(href(l, canonicalPath)),
-    alternates: [['ar', absolute(href('ar', canonicalPath))], ['en', absolute(href('en', canonicalPath))], ['x-default', absolute(href('ar', canonicalPath))]] as const,
+    alternates: [...locales.map(locale => [locale, absolute(href(locale, canonicalPath))] as const), ['x-default', absolute(href('ar', canonicalPath))] as const],
   };
 }

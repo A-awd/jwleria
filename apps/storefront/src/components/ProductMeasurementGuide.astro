@@ -1,0 +1,127 @@
+---
+import { localized } from '../i18n/ui';
+import type { Locale, ProductVariant } from '../contracts/catalog';
+import Chevron from './Chevron.astro';
+import ImageCredit from './ImageCredit.astro';
+import { productMedia } from './product-media.mjs';
+
+interface Props {
+  locale: Locale;
+  product: ProductVariant;
+  axes: { kind: string; label: string; value: string }[];
+}
+
+const { locale, product, axes } = Astro.props;
+const primary = product.imageVariants?.[0];
+const height = axes.find(({ kind }) => kind === 'height');
+const across = axes.find(({ kind }) => kind === 'length') ?? axes.find(({ kind }) => kind === 'width');
+const credit = primary?.attribution ?? primary?.permissionCredit;
+const arabic = locale === 'ar';
+const showPhoto = product.mediaKind === 'verified-product'
+  && product.images.length > 0
+  && primary?.canvas === 'white_square'
+  && !primary.sourceClipped;
+const title = showPhoto
+  ? (arabic ? 'دليل القياس على الصورة' : 'Measurements on the product photo')
+  : (arabic ? 'دليل اتجاهات القياس' : 'Measurement directions');
+const hint = showPhoto
+  ? (arabic ? 'الأسهم توضّح اتجاه القياس. الصورة توضيحية.' : 'Arrows show the measurement directions. The image is illustrative.')
+  : (arabic ? 'رسم توضيحي لاتجاهات القياس، بلا مقياس رسم.' : 'Diagram of measurement directions, not to scale.');
+const explainDepth = arabic ? 'العمق يُقاس من الأمام إلى الخلف.' : 'Depth is measured from front to back.';
+---
+{height && across && <details class="fold measurement-guide">
+  <summary class="fold__summary"><span>{title}</span><Chevron /></summary>
+  <div class="fold__body">
+    <figure>
+      <div class="measurement-guide__visual" dir="ltr">
+        <span class="measurement-guide__vertical" aria-hidden="true"></span>
+        {showPhoto
+          ? <img {...productMedia(product, 0, 'single')} sizes="(min-width: 48rem) 18rem, 72vw" alt={localized(product.name, locale)} loading="lazy" decoding="async" />
+          : <div class="measurement-guide__schematic" aria-hidden="true"><span></span></div>}
+        <span class="measurement-guide__label" dir={arabic ? 'rtl' : 'ltr'}><strong>{height.label}</strong><bdi>{height.value}</bdi></span>
+        <span class="measurement-guide__horizontal" aria-hidden="true"></span>
+        <span class="measurement-guide__across" dir={arabic ? 'rtl' : 'ltr'}><strong>{across.label}</strong> <bdi>{across.value}</bdi></span>
+      </div>
+      <figcaption>
+        {hint}
+        {axes.filter(({kind}) => kind !== height.kind && kind !== across.kind).map(({kind, label, value}) =>
+          <div class="measurement-guide__extra"><strong>{label}</strong> <bdi>{value}</bdi>{kind === 'depth' && <span>{explainDepth}</span>}</div>
+        )}
+        {showPhoto && credit && <ImageCredit credit={credit} locale={locale} />}
+      </figcaption>
+    </figure>
+  </div>
+</details>}
+
+<style>
+  .measurement-guide figure { margin: 0; }
+  .measurement-guide__visual {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'vertical photo label' '. horizontal .' '. across .';
+    align-items: center;
+    gap: .25rem;
+    max-inline-size: 24rem;
+    margin-inline: auto;
+    background: #fff;
+    color: #211e19;
+    text-align: center;
+    padding: .5rem;
+  }
+  .measurement-guide__visual img {
+    grid-area: photo;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .measurement-guide__schematic {
+    grid-area: photo;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    min-block-size: 4rem;
+  }
+  .measurement-guide__schematic span {
+    inline-size: 68%;
+    block-size: 68%;
+    border: 1px solid currentColor;
+    background: #f6f4f0;
+  }
+  .measurement-guide__vertical,
+  .measurement-guide__horizontal {
+    position: relative;
+    background: currentColor;
+  }
+  .measurement-guide__vertical {
+    grid-area: vertical;
+    inline-size: 1px;
+    block-size: 68%;
+    margin-inline: .4rem;
+  }
+  .measurement-guide__horizontal {
+    grid-area: horizontal;
+    inline-size: 68%;
+    block-size: 1px;
+    margin: .25rem auto;
+  }
+  .measurement-guide__vertical::before,
+  .measurement-guide__vertical::after,
+  .measurement-guide__horizontal::before,
+  .measurement-guide__horizontal::after {
+    content: '';
+    position: absolute;
+    inline-size: .35rem;
+    block-size: .35rem;
+    border-block-start: 1px solid;
+    border-inline-start: 1px solid;
+  }
+  .measurement-guide__vertical::before { inset: 0 auto auto 50%; transform: translateX(-50%) rotate(45deg); }
+  .measurement-guide__vertical::after { inset: auto auto 0 50%; transform: translateX(-50%) rotate(225deg); }
+  .measurement-guide__horizontal::before { inset: 50% auto auto 0; transform: translateY(-50%) rotate(-45deg); }
+  .measurement-guide__horizontal::after { inset: 50% 0 auto auto; transform: translateY(-50%) rotate(135deg); }
+  .measurement-guide__label { grid-area: label; display: grid; padding-inline: .25rem; }
+  .measurement-guide__across { grid-area: across; }
+  .measurement-guide__visual bdi { white-space: nowrap; }
+  .measurement-guide figcaption { margin-block-start: .5rem; }
+  .measurement-guide__extra { margin-block-start: .25rem; }
+  .measurement-guide__extra span { display: block; }
+</style>

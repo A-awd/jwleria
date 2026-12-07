@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AdditionalProducts from '../../../components/AdditionalProducts.astro';
+import DirectoryProductCard from '../../../components/DirectoryProductCard.astro';
 import { getBrand, getBrands, getProducts } from '../../../server/catalog';
 import { href, isLocale, t } from '../../../i18n/ui';
 import { OWN_COLLECTION, TIERS } from '../../../components/view';
@@ -8,8 +10,15 @@ import { OWN_COLLECTION, TIERS } from '../../../components/view';
 const { locale } = Astro.params;
 if (!isLocale(locale)) throw new Error('Unknown locale');
 const s = t(locale);
-const world = (await getBrands()).filter((b) => b.slug !== OWN_COLLECTION);
-const groups = TIERS.map((tier) => ({ tier, items: world.filter((b) => b.tier === tier).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.items.length);
+const brands = (await getBrands()).filter((brand) => brand.slug !== OWN_COLLECTION);
+const world = (await Promise.all(brands.map(async (brand) => {
+  const { items: [product] } = await getProducts({ brand: brand.slug, pageSize: 1 });
+  return product?.image ? [{ brand, product }] : [];
+}))).flat();
+const groups = TIERS.map((tier) => ({
+  tier,
+  items: world.filter(({ brand }) => brand.tier === tier).sort((a, b) => a.brand.name.localeCompare(b.brand.name)),
+})).filter((group) => group.items.length);
 const own = await getBrand(OWN_COLLECTION);
 const ownCover = own ? (await getProducts({brand:OWN_COLLECTION,pageSize:1})).items[0] : undefined;
 ---
@@ -43,14 +52,21 @@ const ownCover = own ? (await getProducts({brand:OWN_COLLECTION,pageSize:1})).it
             <h2 id={`h-${g.tier}`}>{s.tiers[g.tier]}</h2>
             <span>{s.brands.count(g.items.length)}</span>
           </div>
-          <ul class="dir-list">
-            {g.items.map((b) => <li><a href={href(locale, `/brands/${b.slug}/`)} lang="en" dir="ltr">{b.name}</a></li>)}
+          <ul class="grid grid--4 brand-directory__grid">
+            {g.items.map(({ brand, product }) => (
+              <DirectoryProductCard directory="brands" slug={brand.slug} name={brand.name} locale={locale} product={product} />
+            ))}
           </ul>
         </section>
       ))}
     </div>
+    <AdditionalProducts locale={locale} />
   </div>
 </BaseLayout>
+
+<style>
+  .brand-directory__grid { list-style: none; padding: 0; margin: 0; }
+</style>
 
 <script>
   const nav = document.querySelector<HTMLElement>('[data-tier-nav]');

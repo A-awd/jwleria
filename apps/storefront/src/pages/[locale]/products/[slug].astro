@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ProductArticle from '../../../components/ProductArticle.astro';
-import ProductCard from '../../../components/ProductCard.astro';
-import { getBrand, getCategory, getProductModel, getRelatedProducts } from '../../../server/catalog';
-import { href, isLocale, t } from '../../../i18n/ui';
+import DeferredContent from '../../../components/DeferredContent.astro';
+import { getBrand, getCategory, getProductModel } from '../../../server/catalog';
+import { localized, href, isLocale, t } from '../../../i18n/ui';
 import { productTitle } from '../../../components/view';
 import { shareImage } from '../../../components/product-media.mjs';
 
@@ -15,25 +15,27 @@ if (!model) return Astro.redirect('/404/');
 const product = model.selected;
 const grouped = model.variants.length > 1;
 const s = t(locale);
-const [brand, related] = await Promise.all([getBrand(product.brandSlug), getRelatedProducts(product, 4, model.key)]);
+const brand = await getBrand(product.brandSlug);
 const category = getCategory(product.categorySlug);
 ---
-<BaseLayout locale={locale} title={productTitle(model, locale)} description={product.summary[locale]} path={`/products/${product.slug}/`} canonicalPath={`/products/${model.primary.slug}/`} image={shareImage(product)}>
+<BaseLayout locale={locale} title={productTitle(model, locale)} description={localized(product.summary, locale)} path={`/products/${product.slug}/`} canonicalPath={`/products/${model.primary.slug}/`} image={shareImage(product)}>
   <div class="wrap">
     <nav class="crumb crumb--product">
       <a href={href(locale, '/catalog/')}>{s.nav.catalog}</a>
-      {category && <> / <a href={href(locale, `/categories/${category.slug}/`)}>{category.name[locale]}</a></>}
+      {category && <> / <a href={href(locale, `/categories/${category.slug}/`)}>{localized(category.name, locale)}</a></>}
     </nav>
 
     <ProductArticle model={model} locale={locale} brand={brand} origin={Astro.url.origin} />
     {grouped && <p class="variant-status" role="status" aria-live="polite" data-variant-status data-template={s.variants.showing('{ref}')}></p>}
 
-    {related.length > 0 && (
-      <section class="section" aria-labelledby="h-related">
-        <div class="section-head"><h2 id="h-related">{s.product.related}</h2></div>
-        <div class="grid grid--4">{related.map((p) => <ProductCard product={p} locale={locale} />)}</div>
-      </section>
-    )}
+    <section class="section" aria-labelledby="h-related">
+      <div class="section-head"><h2 id="h-related">{s.product.related}</h2></div>
+      <DeferredContent source={href(locale, `/products/${product.slug}/related/`)}>
+        <a class="btn" href={href(locale, category ? `/categories/${category.slug}/` : '/catalog/')}>
+          {s.product.browseMore}
+        </a>
+      </DeferredContent>
+    </section>
   </div>
 </BaseLayout>
 

@@ -1,5 +1,7 @@
 ---
 // Static root: forward to the Arabic default locale without requiring server redirects.
+import { siteHomeTitle, siteShareImage } from '../components/site-share-image';
+import { dirOf, href, locales, t } from '../i18n/ui';
 ---
 <!doctype html>
 <html lang="ar" dir="rtl">
@@ -8,10 +10,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <meta http-equiv="refresh" content="0; url=/ar/" />
-    <link rel="canonical" href="/ar/" />
-    <title>Jwleria</title>
+    <title>{siteHomeTitle}</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Jwleria" />
+    <meta property="og:title" content={siteHomeTitle} />
+    <meta property="og:image" content={siteShareImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="ar_SA" />
   </head>
   <body>
-    <p><a href="/ar/">العربية</a> · <a href="/en/" lang="en">English</a></p>
+    <p>{locales.map((locale, i) => <>{i > 0 && ' · '}<a href={href(locale)} lang={locale} dir={dirOf(locale)}>{t(locale).langName}</a></>)}</p>
   </body>
 </html>

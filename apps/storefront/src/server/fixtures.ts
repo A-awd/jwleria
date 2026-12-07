@@ -11,6 +11,7 @@ import type {
   VariantSpec,
 } from '../contracts/catalog';
 import { assembleModel, singleModel } from '../components/variant-selection.mjs';
+import { CATALOG_PAGE_SIZE } from './listing-page-size.mjs';
 
 const PREVIEW_BRAND_SLUG = 'jwleria-edit';
 const CATEGORY_IMAGES: Record<string, string> = {
@@ -32,7 +33,7 @@ const DIRECTORY_SUMMARY = {
   en: 'A brand directory preview. No products from this brand are listed in this preview; inclusion does not imply affiliation.',
 };
 
-type BrandSeed = readonly [slug: string, name: string, tier: BrandTier];
+type BrandSeed = readonly [slug: string, name: string, tier: BrandTier, officialSite?: LocalizedText];
 
 const brandSeeds: readonly BrandSeed[] = [
   ['cartier', 'Cartier', 'luxury'],
@@ -63,6 +64,7 @@ const brandSeeds: readonly BrandSeed[] = [
   ['saint-laurent', 'Saint Laurent', 'luxury'],
   ['fendi', 'Fendi', 'luxury'],
   ['loewe', 'LOEWE', 'luxury'],
+  ['loro-piana', 'Loro Piana', 'luxury', { ar: 'https://sa.loropiana.com/ar/', en: 'https://sa.loropiana.com/en/' }],
   ['celine', 'CELINE', 'luxury'],
   ['balenciaga', 'Balenciaga', 'luxury'],
   ['valentino', 'Valentino', 'luxury'],
@@ -89,25 +91,32 @@ const brands: readonly Brand[] = [
       en: 'A neutral Jwleria preview collection: synthetic objects and images for exploring the site, rather than commercial products or pieces from international brands.',
     },
   },
-  ...brandSeeds.map(([slug, name, tier]): Brand => ({
+  ...brandSeeds.map(([slug, name, tier, officialSite]): Brand => ({
     id: `brand-${slug}`,
     slug,
     name,
     tier,
     summary: { ...DIRECTORY_SUMMARY },
+    ...(officialSite ? { officialSite } : {}),
   })),
 ];
 
 const categories: readonly Category[] = [
-  { id: 'category-watches', slug: 'watches', name: { ar: 'الساعات', en: 'Watches' }, image: CATEGORY_IMAGES.watches },
-  { id: 'category-bracelets', slug: 'bracelets', name: { ar: 'الأساور', en: 'Bracelets' }, image: CATEGORY_IMAGES.bracelets },
-  { id: 'category-jewelry', slug: 'jewelry', name: { ar: 'المجوهرات', en: 'Jewelry' }, image: CATEGORY_IMAGES.jewelry },
-  { id: 'category-leather-goods', slug: 'leather-goods', name: { ar: 'المصنوعات الجلدية', en: 'Leather goods' }, image: CATEGORY_IMAGES['leather-goods'] },
-  { id: 'category-handbags', slug: 'handbags', name: { ar: 'حقائب اليد', en: 'Handbags' }, image: CATEGORY_IMAGES.handbags },
-  { id: 'category-luggage', slug: 'luggage', name: { ar: 'حقائب السفر', en: 'Luggage' }, image: CATEGORY_IMAGES.luggage },
-  { id: 'category-clothing', slug: 'clothing', name: { ar: 'الملابس', en: 'Clothing' }, image: CATEGORY_IMAGES.clothing },
-  { id: 'category-shoes', slug: 'shoes', name: { ar: 'الأحذية', en: 'Shoes' }, image: CATEGORY_IMAGES.shoes },
-  { id: 'category-accessories', slug: 'accessories', name: { ar: 'الإكسسوارات', en: 'Accessories' }, image: CATEGORY_IMAGES.accessories },
+  // Published Jwleria watch photo and two Met CC0 editorial covers (objects 243101 and 198724).
+  { id: 'category-watches', slug: 'watches', name: { ar: 'الساعات', en: 'Watches', fr: 'Montres', es: 'Relojes' }, image: 'https://saymzvrvtfrjftmtqtor.supabase.co/storage/v1/object/public/jwl-product-media/v1/c09b88dbd7a351772d0c87b3aa8d319e3e8b91d76e26bb6c6403c57d51bfac36/eee821227b053e6bbf7f347e46b5922db7ecc07f9f15779b7f41f870ffc52b53/400w-4044b732f7a046a206529b90c3d0e12d48c0cf1c869b436ea33d0a644cf5a6b2.webp' },
+  { id: 'category-bracelets', slug: 'bracelets', name: { ar: 'الأساور', en: 'Bracelets', fr: 'Bracelets', es: 'Pulseras' }, image: '/images/category-bracelet-met-243101.jpg' },
+  { id: 'category-jewelry', slug: 'jewelry', name: { ar: 'المجوهرات', en: 'Jewelry', fr: 'Bijoux', es: 'Joyería' }, image: '/images/category-jewelry-met-198724.jpg' },
+  { id: 'category-leather-goods', slug: 'leather-goods', name: { ar: 'المصنوعات الجلدية', en: 'Leather goods', fr: 'Maroquinerie', es: 'Marroquinería' }, image: CATEGORY_IMAGES['leather-goods'] },
+  { id: 'category-handbags', slug: 'handbags', name: { ar: 'حقائب اليد', en: 'Handbags', fr: 'Sacs à main', es: 'Bolsos' }, image: CATEGORY_IMAGES.handbags },
+  { id: 'category-luggage', slug: 'luggage', name: { ar: 'حقائب السفر', en: 'Luggage', fr: 'Bagages', es: 'Equipaje' }, image: CATEGORY_IMAGES.luggage },
+  {
+    id: 'category-clothing', slug: 'clothing', name: { ar: 'الملابس', en: 'Clothing', fr: 'Vêtements', es: 'Ropa' },
+    image: null, showWhenEmpty: true,
+    featuredBrand: { slug: 'loro-piana', name: { ar: 'لورو بيانا', en: 'Loro Piana' } },
+  },
+  { id: 'category-shoes', slug: 'shoes', name: { ar: 'الأحذية', en: 'Shoes', fr: 'Chaussures', es: 'Calzado' }, image: CATEGORY_IMAGES.shoes },
+  { id: 'category-pens', slug: 'pens', name: { ar: 'الأقلام', en: 'Pens', fr: 'Stylos', es: 'Artículos de escritura' }, image: null, showWhenEmpty: true },
+  { id: 'category-accessories', slug: 'accessories', name: { ar: 'الإكسسوارات', en: 'Accessories', fr: 'Accessoires', es: 'Accesorios' }, image: CATEGORY_IMAGES.accessories },
 ];
 
 type ProductSeed = readonly [
@@ -120,33 +129,33 @@ type ProductSeed = readonly [
 
 // Explicit sequence numbers are stable fixture identities, independent of array order.
 const productSeeds: readonly ProductSeed[] = [
-  [1, 'watch-study-01', 'watches', 'ساعة — معاينة ١', 'Watch study 01'],
-  [2, 'watch-study-02', 'watches', 'ساعة — معاينة ٢', 'Watch study 02'],
-  [3, 'watch-study-03', 'watches', 'ساعة — معاينة ٣', 'Watch study 03'],
-  [4, 'bracelet-study-01', 'bracelets', 'سوار — معاينة ١', 'Bracelet study 01'],
-  [5, 'bracelet-study-02', 'bracelets', 'سوار — معاينة ٢', 'Bracelet study 02'],
-  [6, 'bracelet-study-03', 'bracelets', 'سوار — معاينة ٣', 'Bracelet study 03'],
-  [7, 'jewelry-study-01', 'jewelry', 'مجوهرات — معاينة ١', 'Jewelry study 01'],
-  [8, 'jewelry-study-02', 'jewelry', 'مجوهرات — معاينة ٢', 'Jewelry study 02'],
-  [9, 'jewelry-study-03', 'jewelry', 'مجوهرات — معاينة ٣', 'Jewelry study 03'],
-  [10, 'leather-goods-study-01', 'leather-goods', 'مصنوعات جلدية — معاينة ١', 'Leather goods study 01'],
-  [11, 'leather-goods-study-02', 'leather-goods', 'مصنوعات جلدية — معاينة ٢', 'Leather goods study 02'],
-  [12, 'leather-goods-study-03', 'leather-goods', 'مصنوعات جلدية — معاينة ٣', 'Leather goods study 03'],
-  [13, 'handbag-study-01', 'handbags', 'حقيبة يد — معاينة ١', 'Handbag study 01'],
-  [14, 'handbag-study-02', 'handbags', 'حقيبة يد — معاينة ٢', 'Handbag study 02'],
-  [15, 'handbag-study-03', 'handbags', 'حقيبة يد — معاينة ٣', 'Handbag study 03'],
-  [16, 'luggage-study-01', 'luggage', 'حقيبة سفر — معاينة ١', 'Luggage study 01'],
-  [17, 'luggage-study-02', 'luggage', 'حقيبة سفر — معاينة ٢', 'Luggage study 02'],
-  [18, 'luggage-study-03', 'luggage', 'حقيبة سفر — معاينة ٣', 'Luggage study 03'],
-  [19, 'clothing-study-01', 'clothing', 'ملابس — معاينة ١', 'Clothing study 01'],
-  [20, 'clothing-study-02', 'clothing', 'ملابس — معاينة ٢', 'Clothing study 02'],
-  [21, 'clothing-study-03', 'clothing', 'ملابس — معاينة ٣', 'Clothing study 03'],
-  [22, 'shoe-study-01', 'shoes', 'حذاء — معاينة ١', 'Shoe study 01'],
-  [23, 'shoe-study-02', 'shoes', 'حذاء — معاينة ٢', 'Shoe study 02'],
-  [24, 'shoe-study-03', 'shoes', 'حذاء — معاينة ٣', 'Shoe study 03'],
-  [25, 'accessory-study-01', 'accessories', 'إكسسوار — معاينة ١', 'Accessory study 01'],
-  [26, 'accessory-study-02', 'accessories', 'إكسسوار — معاينة ٢', 'Accessory study 02'],
-  [27, 'accessory-study-03', 'accessories', 'إكسسوار — معاينة ٣', 'Accessory study 03'],
+  [1, 'watch-study-01', 'watches', 'ساعة — معاينة 1', 'Watch study 01'],
+  [2, 'watch-study-02', 'watches', 'ساعة — معاينة 2', 'Watch study 02'],
+  [3, 'watch-study-03', 'watches', 'ساعة — معاينة 3', 'Watch study 03'],
+  [4, 'bracelet-study-01', 'bracelets', 'سوار — معاينة 1', 'Bracelet study 01'],
+  [5, 'bracelet-study-02', 'bracelets', 'سوار — معاينة 2', 'Bracelet study 02'],
+  [6, 'bracelet-study-03', 'bracelets', 'سوار — معاينة 3', 'Bracelet study 03'],
+  [7, 'jewelry-study-01', 'jewelry', 'مجوهرات — معاينة 1', 'Jewelry study 01'],
+  [8, 'jewelry-study-02', 'jewelry', 'مجوهرات — معاينة 2', 'Jewelry study 02'],
+  [9, 'jewelry-study-03', 'jewelry', 'مجوهرات — معاينة 3', 'Jewelry study 03'],
+  [10, 'leather-goods-study-01', 'leather-goods', 'مصنوعات جلدية — معاينة 1', 'Leather goods study 01'],
+  [11, 'leather-goods-study-02', 'leather-goods', 'مصنوعات جلدية — معاينة 2', 'Leather goods study 02'],
+  [12, 'leather-goods-study-03', 'leather-goods', 'مصنوعات جلدية — معاينة 3', 'Leather goods study 03'],
+  [13, 'handbag-study-01', 'handbags', 'حقيبة يد — معاينة 1', 'Handbag study 01'],
+  [14, 'handbag-study-02', 'handbags', 'حقيبة يد — معاينة 2', 'Handbag study 02'],
+  [15, 'handbag-study-03', 'handbags', 'حقيبة يد — معاينة 3', 'Handbag study 03'],
+  [16, 'luggage-study-01', 'luggage', 'حقيبة سفر — معاينة 1', 'Luggage study 01'],
+  [17, 'luggage-study-02', 'luggage', 'حقيبة سفر — معاينة 2', 'Luggage study 02'],
+  [18, 'luggage-study-03', 'luggage', 'حقيبة سفر — معاينة 3', 'Luggage study 03'],
+  [19, 'clothing-study-01', 'clothing', 'ملابس — معاينة 1', 'Clothing study 01'],
+  [20, 'clothing-study-02', 'clothing', 'ملابس — معاينة 2', 'Clothing study 02'],
+  [21, 'clothing-study-03', 'clothing', 'ملابس — معاينة 3', 'Clothing study 03'],
+  [22, 'shoe-study-01', 'shoes', 'حذاء — معاينة 1', 'Shoe study 01'],
+  [23, 'shoe-study-02', 'shoes', 'حذاء — معاينة 2', 'Shoe study 02'],
+  [24, 'shoe-study-03', 'shoes', 'حذاء — معاينة 3', 'Shoe study 03'],
+  [25, 'accessory-study-01', 'accessories', 'إكسسوار — معاينة 1', 'Accessory study 01'],
+  [26, 'accessory-study-02', 'accessories', 'إكسسوار — معاينة 2', 'Accessory study 02'],
+  [27, 'accessory-study-03', 'accessories', 'إكسسوار — معاينة 3', 'Accessory study 03'],
 ];
 
 const products: readonly PublicProduct[] = productSeeds.map(
@@ -344,7 +353,7 @@ export function getProducts(query: ProductQuery = {}): ProductPage {
   const brand = normalizeSlug(query.brand);
   const category = normalizeSlug(query.category);
   const searchTokens = normalizeSearch(query.search ?? '').split(/\s+/).filter(Boolean);
-  const pageSize = Math.min(MAX_PAGE_SIZE, positiveInteger(query.pageSize, DEFAULT_PAGE_SIZE));
+  const pageSize = Math.min(CATALOG_PAGE_SIZE, positiveInteger(query.pageSize, DEFAULT_PAGE_SIZE));
 
   const filtered = listed.filter((product) => {
     if (brand && product.brandSlug !== brand) return false;

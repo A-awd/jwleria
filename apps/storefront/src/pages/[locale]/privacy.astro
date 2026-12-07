@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { isLocale } from '../../i18n/ui';
+import { privacyCopy } from '../../i18n/privacy';
+
+const { locale } = Astro.params;
+if (!isLocale(locale)) throw new Error('Unknown locale');
+const copy = privacyCopy[locale];
+---
+<BaseLayout locale={locale} title={copy.title} description={copy.lead} path="/privacy/">
+  <div class="wrap">
+    <header class="page-head"><h1>{copy.title}</h1><p class="lead">{copy.lead}</p></header>
+    <article class="prose section section--tight">
+      <h2>{copy.analyticsTitle}</h2>
+      <p>{copy.analytics}</p>
+      <p>{copy.data}</p>
+      <p><a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">{copy.googleInfo}</a>.</p>
+      <h2>{copy.controlsTitle}</h2>
+      <p>{copy.controls}</p>
+      <h2>{copy.externalTitle}</h2>
+      <p>{copy.external}</p>
+    </article>
+  </div>
+</BaseLayout>

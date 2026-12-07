@@ -1,5 +1,11 @@
 # Release and rollback — website foundation (2026-10-27)
 
+## Verified storefront source checkpoint — 2026-12-01 Riyadh
+
+The first-party Cloudflare version API returned the active Worker's 54 uploaded modules, including the generated headers file. Each filename and byte digest matched the original Mac build. An isolated rebuild from the checked-in storefront source and the saved build inputs matched all 5,845 client files byte for byte. All 54 generated server files matched after accounting for absolute build paths, generated module names, the regenerated Astro manifest key, and ordering of manifest entries. This checkpoint records existing production source and does not create a new deployment.
+
+The matching release asset inputs and Cloudflare runtime configuration are stored in the private Jwleria release archive. Restore those inputs for a production build, verify their checksum, and keep them outside public Git. The catalog, media grants, and deployed database history are maintained separately. The November instructions below describe the earlier foundation release.
+
 ## Current owner delivery instruction — 2026-11-17
 
 [Decision 0026](../../decisions/0026-ready-work-publishes-immediately.md) governs: upload and publish each ready part immediately on the existing Jwleria website, including the necessary Supabase recording/binding/activation and deployment. No new owner approval, test suites, extra review loops or waiting for the rest of a batch. Earlier local-only/no-upload/pending-production and test-gate wording below is superseded history. Preserve unfinished/rejected items and all other scope/privacy/source-access limits; they do not hold up ready items.

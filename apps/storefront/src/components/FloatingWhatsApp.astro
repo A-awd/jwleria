@@ -1,0 +1,76 @@
+---
+import type { Locale } from '../contracts/catalog';
+import { t } from '../i18n/ui';
+import { inquiryChannel } from './view';
+import WhatsAppContact from './WhatsAppContact.astro';
+
+const { locale } = Astro.props as { locale: Locale };
+const text = t(locale).findPiece;
+const { live } = inquiryChannel();
+---
+<details class="floating-whatsapp" data-floating-whatsapp open>
+  <summary class="floating-whatsapp__toggle" aria-label={text.label}>
+    <svg class="floating-whatsapp__chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 20 1.2-4A8.5 8.5 0 1 1 9 19.4Z"/><path d="m9 7-1 1.5c.7 2.4 3 4.7 5.4 5.4L15 13l-2-1.3-.8.8a7 7 0 0 1-2.6-2.6l.8-.8Z"/></svg>
+    <svg class="floating-whatsapp__close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </summary>
+  <div class="floating-whatsapp__panel">
+    <p>{text.prompt}</p>
+    {live ? <WhatsAppContact locale={locale} message={text.message} /> : <span class="floating-whatsapp__status">{text.pending}</span>}
+  </div>
+</details>
+<script is:inline>
+  {
+    const panel = document.currentScript.previousElementSibling;
+    const key = 'jwleria:hide-piece-inquiry';
+    try {
+      panel.open = sessionStorage.getItem(key) !== '1';
+      panel.addEventListener('toggle', () => sessionStorage.setItem(key, panel.open ? '0' : '1'));
+    } catch {
+      // The disclosure works without access to session storage.
+    }
+  }
+</script>
+<style>
+  .floating-whatsapp {
+    position: fixed;
+    z-index: 15;
+    inset-inline-end: max(clamp(.75rem, 3vw, 1.75rem), env(safe-area-inset-left), env(safe-area-inset-right));
+    inset-block-end: max(clamp(.75rem, 3vw, 1.75rem), env(safe-area-inset-bottom));
+  }
+  .floating-whatsapp__toggle {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border-radius: 50%;
+    list-style: none;
+    cursor: pointer;
+    background: #136445;
+    color: white;
+    box-shadow: 0 3px 12px rgb(23 19 14 / .21);
+  }
+  .floating-whatsapp__toggle::-webkit-details-marker { display: none; }
+  .floating-whatsapp__toggle:hover { background: #0e5037; }
+  .floating-whatsapp__toggle svg { width: 1.5rem; height: 1.5rem; }
+  .floating-whatsapp[open] .floating-whatsapp__chat,
+  .floating-whatsapp:not([open]) .floating-whatsapp__close { display: none; }
+  .floating-whatsapp__panel {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: calc(100% + .55rem);
+    inline-size: min(18rem, 100vw - 2.5rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: .7rem;
+    box-shadow: 0 5px 22px rgb(23 19 14 / .16);
+    padding: .8rem 1rem;
+    font-size: .875rem;
+  }
+  .floating-whatsapp__panel p { margin: 0 0 .45rem; }
+  .floating-whatsapp__panel :global(.whatsapp-contact) { min-height: 2.75rem; padding-inline: .85rem; }
+  .floating-whatsapp__status { color: var(--muted); font-size: .75rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .floating-whatsapp[open] .floating-whatsapp__panel { animation: show-message .32s var(--ease) both; }
+    @keyframes show-message { from { opacity: 0; transform: translateY(8px); } }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+interface Props { source: string }
+const { source } = Astro.props;
+---
+<div data-deferred-content={source}><slot /></div>
+
+<script>
+  function observeDeferredContent() {
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || !(entry.target instanceof HTMLElement)) continue;
+        const element = entry.target;
+        observer.unobserve(element);
+        const source = element.dataset.deferredContent;
+        if (!source) continue;
+        fetch(source)
+          .then(async response => {
+            if (!response.ok) return;
+            const html = await response.text();
+            if (html.trim()) element.innerHTML = html;
+          })
+          .catch(() => {});
+      }
+    }, { rootMargin: '260px 0px' });
+    document.querySelectorAll('[data-deferred-content]').forEach(element => observer.observe(element));
+  }
+  if (document.readyState === 'complete') observeDeferredContent();
+  else window.addEventListener('load', observeDeferredContent, { once: true });
+</script>
