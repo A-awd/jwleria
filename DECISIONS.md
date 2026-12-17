@@ -1,3 +1,7 @@
+## Continuity decisions • 17 December 2026
+
+The [17 December knowledge record](docs/continuity/PROJECT-KNOWLEDGE-2026-12-17.md) consolidates the owner's later storefront and studio decisions. Preserve stable five-digit variant lookup, verified dimensions only, gray square primary presentation and the complete verified exact-variant gallery. Keep placement-specific review and the current private schedule separate from website delivery. No outbound email or external outreach.
+
 # Decision log
 
 ## Current owner delivery instruction — 2026-11-17

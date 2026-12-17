@@ -1,3 +1,11 @@
+# Resume Jwleria • 17 December 2026
+
+Read the [17 December knowledge record](docs/continuity/PROJECT-KNOWLEDGE-2026-12-17.md), [state](STATE.md), and the current private project entry before taking action. Verify the implementation branch and retain the working delta. Start with the correct Instagram identity and scheduler in read-only mode. A past provider warning is not proof of failed delivery. Reconcile live URLs with analytics and distinguish current restrictions from historical notices. Do not replay older queues or infer approval to publish, spend or contact anyone.
+
+Earlier instructions below are dated evidence. Use them only for their original scope.
+
+---
+
 # Continue Jwleria — compact receiving entry, 2026-11-18
 
 ## Resume from the current production checkpoint

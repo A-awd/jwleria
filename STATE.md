@@ -1,3 +1,11 @@
+# Jwleria • 17 December 2026
+
+The latest verified storefront implementation in this handoff is c255b11 on `claude/stage0-g1-g6-20261102`. The December source recovery, collection labels, five-digit variant lookup, gallery decisions, localization limits and independent studio records are summarized in the [17 December knowledge record](docs/continuity/PROJECT-KNOWLEDGE-2026-12-17.md). This update changes documentation only. A fresh production or account check must precede operational claims.
+
+Read [HANDOFF.md](HANDOFF.md) for the next read-only step. Current owner constraints and private evidence take precedence over historical queues below.
+
+---
+
 # Jwleria — current state, 2026-11-19
 
 ## Production checkpoint — 2026-11-19
